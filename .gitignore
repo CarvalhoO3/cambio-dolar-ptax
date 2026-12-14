@@ -5,5 +5,3 @@ linkedin-imagem.png
 __pycache__/
 *.sqlite
 .venv/
-.playwright-mcp/
-DESIGN-REGISTRO.md
