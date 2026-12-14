@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câmbio e custo de viagem: dólar e euro desde 2012 | Luan Carvalho</title>
+<meta name="description" content="Painel com as cotações PTAX do dólar e do euro (Banco Central) de $periodo: quanto um pacote de viagem em moeda estrangeira custou em reais a cada ano e quanto ele balança dentro do ano.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: a "régua do ano", do dia mais barato ao mais caro. */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --cobre: #B4572A;
+  --marca-texto: #F2C230;
+  --apagado: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+td.num, .tab-num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 52rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 19ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 54ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.aviso { font-size: var(--mini); color: var(--grafite); max-width: 70ch; }
+
+/* Assinatura: a régua do ano */
+.regua-bloco { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.regua-bloco h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 0.35rem; }
+.regua-bloco .sub { font-size: var(--pequeno); color: var(--grafite); margin-bottom: 2.75rem; }
+.regua { position: relative; height: 3rem; margin: 0 0.5rem; }
+.regua-trilho {
+  position: absolute; left: 0; right: 0; top: 0.9rem; height: 1.2rem; border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, var(--linha-forte) 0 1px, transparent 1px 10%),
+    linear-gradient(90deg, var(--marca-texto), color-mix(in srgb, var(--marca-texto) 55%, var(--folha)));
+  box-shadow: inset 0 0 0 1px var(--linha-forte);
+  transform-origin: left; animation: crescer 900ms var(--saida) both;
+}
+@keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
+.regua-ponta { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--tinta); }
+.regua-ponta.ini { left: 0; } .regua-ponta.fim { right: 0; }
+.regua-media { position: absolute; top: 0.4rem; height: 2.2rem; width: 0; border-left: 2px dashed var(--tinta); }
+.regua-media span { position: absolute; bottom: calc(100% + 0.25rem); left: 0; transform: translateX(-50%); font-size: var(--mini); font-weight: 650; white-space: nowrap; }
+.regua-pontas { display: flex; justify-content: space-between; gap: 1rem; margin: 0.75rem 0 0; }
+.regua-pontas div { display: grid; font-size: var(--mini); color: var(--grafite); line-height: 1.35; }
+.regua-pontas div:last-child { text-align: right; }
+.regua-pontas b { font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem); color: var(--tinta); letter-spacing: -0.02em; }
+.regua-nota { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
+.regua-nota strong { color: var(--tinta); }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.75rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
+.opcao[hidden] { display: none; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.campo-valor { position: relative; }
+.campo-valor span { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); font-size: 0.9375rem; font-weight: 650; color: var(--grafite); pointer-events: none; }
+.campo-valor input[type="number"] { padding-left: 3.25rem; width: 10.5rem; }
+select, input[type="number"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta); font-variant-numeric: tabular-nums;
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+select:hover, input[type="number"]:hover { border-color: var(--tinta); }
+input[aria-invalid="true"] { border-color: #B3261E; }
+.erro { margin: 0.5rem 0 0; font-size: var(--mini); color: #B3261E; font-weight: 600; max-width: none; }
+.erro:empty { display: none; }
+
+/* Gráficos em SVG desenhados no navegador */
+.grafico { position: relative; width: 100%; touch-action: pan-y; }
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+.grafico svg:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 4px; }
+.g-grade { stroke: var(--linha); stroke-width: 1; }
+.g-base { stroke: var(--linha-forte); stroke-width: 1; }
+.g-rotulo { font-family: var(--fonte); font-size: 12px; fill: var(--grafite); }
+.g-valor { font-family: var(--fonte); font-size: 11px; font-weight: 700; fill: var(--tinta); }
+.g-nome { font-family: var(--fonte); font-size: 12px; font-weight: 700; fill: var(--tinta); }
+.g-linha { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.g-cruz { stroke: var(--tinta); stroke-width: 1; stroke-dasharray: 3 3; }
+.g-alvo { fill: transparent; cursor: crosshair; }
+.g-coluna { outline: none; cursor: default; }
+.g-coluna:focus-visible .g-fundo { fill: color-mix(in srgb, var(--cobalto) 12%, transparent); }
+.g-coluna:hover .g-fundo { fill: var(--papel-2); }
+.g-faixa { transition: opacity var(--rapido); }
+.desenhar { stroke-dasharray: var(--comp); stroke-dashoffset: var(--comp); animation: tracar 1100ms var(--saida) forwards; }
+@keyframes tracar { to { stroke-dashoffset: 0; } }
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0.9rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; flex: none; }
+.legenda i.traco { height: 0; border-top: 2px solid; border-radius: 0; }
+.legenda i.tracejado { height: 0; border-top: 2px dashed var(--tinta); border-radius: 0; }
+.legenda i.ponto { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+.legenda i.oco { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--folha); border: 2px solid var(--tinta); }
+.resumo-sim { margin: 1rem 0 0; font-size: var(--pequeno); max-width: none; }
+
+/* Colunas verticais em HTML (balanço por ano) */
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 14rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
+.coluna { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; outline-offset: 2px; }
+.coluna:hover .coluna-cheia, .coluna:focus-visible .coluna-cheia { filter: brightness(1.15); }
+.coluna-cheia { width: 100%; height: 100%; background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.coluna-cheia.euro { background: var(--cobre); }
+.coluna-cheia.parcial { background: var(--apagado); }
+.coluna-cheia.destaque { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.coluna-valor { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.6875rem; font-weight: 700; white-space: nowrap; display: none; }
+@media (min-width: 40rem) { .coluna-valor { display: block; } }
+.coluna-valor.sempre { display: block; }
+.eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; line-height: 1.2; }
+@media (max-width: 30rem) { .eixo li:nth-child(even) { visibility: hidden; } }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms; font-variant-numeric: tabular-nums;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 30rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; white-space: nowrap; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* O que eu faria com isso */
+.recomendacoes { margin: 0; padding: 0; list-style: none; counter-reset: rec; display: grid; gap: 0; }
+.recomendacoes li { counter-increment: rec; display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.25rem 0.75rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.recomendacoes li:last-child { border-bottom: 1px solid var(--linha); }
+.recomendacoes li::before { content: counter(rec); font-weight: 750; font-size: 1.25rem; line-height: 1.3; color: var(--cobalto); }
+.recomendacoes b { display: block; }
+.recomendacoes span { color: var(--grafite); font-size: var(--pequeno); }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .acoes, .painel-topo { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#pacote">Simulador</a></li>
+      <li class="nav-secao"><a href="#dia-a-dia">Dia a dia</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/cambio-dolar-ptax">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Análise de dados · Banco Central (PTAX) · $periodo</p>
+    <h1 id="titulo">Quanto a mesma viagem em dólar custou em reais, ano a ano</h1>
+    <p class="lide">Na mediana dos anos de $anos_completos, comprar US$$ 2.000 no dia mais caro do ano custou <span class="grifo">$diferenca_no_ano_mediana a mais</span> do que no dia mais barato do mesmo ano.</p>
+    <p class="aviso">Análise de dados históricos, não é recomendação de investimento nem de quando comprar moeda.</p>
+
+    <div class="regua-bloco" role="group" aria-labelledby="regua-titulo">
+      <h2 id="regua-titulo">A régua de $regua_ano: US$$ 2.000 em reais</h2>
+      <p class="sub">Do dia mais barato ao mais caro do ano, na cotação PTAX de venda.</p>
+      <div class="regua" aria-hidden="true">
+        <div class="regua-trilho"></div>
+        <span class="regua-ponta ini"></span><span class="regua-ponta fim"></span>
+        <span class="regua-media" style="left: $regua_media_pos%"><span>média $regua_media</span></span>
+      </div>
+      <div class="regua-pontas">
+        <div><span>dia mais barato</span><b>$regua_barato</b></div>
+        <div><span>dia mais caro</span><b>$regua_caro</b></div>
+      </div>
+      <p class="regua-nota">Em $regua_ano, a distância foi de <strong>$regua_diferenca</strong> ($regua_amplitude% na cotação). Na mediana dos $n_anos_completos anos completos ficou em <strong>$diferenca_no_ano_mediana</strong>, e o maior salto foi em $diferenca_no_ano_max_ano: <strong>$diferenca_no_ano_max</strong>.</p>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores do período">
+      <li><span class="ind-rotulo">US$$ 2.000 na média de $pacote_ano_fim</span><span class="ind-valor">$pacote_fim</span><span class="ind-contexto">$pacote_vezes vezes o de $pacote_ano_ini ($pacote_ini). Em $pacote_atual_ano, até agora: $pacote_atual.</span></li>
+      <li><span class="ind-rotulo">Alta real, sem a inflação</span><span class="ind-valor">$pacote_real_alta_pct<small>%</small></span><span class="ind-contexto">Em reais de $real_ultimo_mes: $pacote_ini_reais_hoje em $pacote_ano_ini contra $pacote_fim_reais_hoje em $pacote_ano_fim.</span></li>
+      <li><span class="ind-rotulo">Distância no ano (mediana)</span><span class="ind-valor">$amplitude_mediana_pct<small>%</small></span><span class="ind-contexto">Entre o dia mais barato e o mais caro. Foi de $amplitude_min_pct% a $amplitude_max_pct% ($amplitude_max_ano).</span></li>
+      <li><span class="ind-rotulo">Dias com mais de 1% de variação</span><span class="ind-valor">$dias1_media_ano<small>por ano</small></span><span class="ind-contexto">$dias1_pct_total% dos dias úteis de $anos_completos. De $dias1_min ($dias1_min_ano) a $dias1_max ($dias1_max_ano).</span></li>
+      <li><span class="ind-rotulo">Dólar em $usd_ultima_data</span><span class="ind-valor">$usd_ultimo</span><span class="ind-contexto">Máxima da série: $usd_max em $usd_max_data. Euro: $eur_ultimo.</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="pacote" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">Quanto custou o pacote, e quanto ele balança no ano?</h2>
+      <p class="resposta">Na média do ano, US$$ 2.000 foram de <strong>$pacote_ini</strong> em $pacote_ano_ini para <strong>$pacote_fim</strong> em $pacote_ano_fim. Dentro de cada ano, a distância entre o dia mais barato e o mais caro teve mediana de <strong>$diferenca_no_ano_mediana</strong>.</p>
+      <p class="apoio so-com-js">Digite o valor da sua viagem e escolha a moeda. Passe o mouse ou toque num ano para ver os valores.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <div class="campo">
+          <label for="valor">Valor da viagem</label>
+          <div class="campo-valor"><span id="valor-simbolo" aria-hidden="true">US$$</span><input type="number" id="valor" inputmode="numeric" min="1" max="1000000" step="100" value="2000" aria-describedby="valor-erro"></div>
+        </div>
+        <fieldset class="alternar" id="moeda-pacote">
+          <legend>Moeda da viagem</legend>
+          <button type="button" class="chip" data-valor="USD" aria-pressed="true">Dólar</button>
+          <button type="button" class="chip" data-valor="EUR" aria-pressed="false">Euro</button>
+        </fieldset>
+        <label class="opcao" id="opcao-real"><input type="checkbox" id="ver-real"> Média sem a inflação</label>
+      </div>
+      <p class="erro so-com-js" id="valor-erro" role="alert"></p>
+      <p class="painel-titulo so-com-js" id="pacote-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-pacote"></div>
+      <div class="legenda so-com-js" id="pacote-legenda"></div>
+      <p class="resumo-sim so-com-js" id="pacote-resumo" aria-live="polite"></p>
+      <img class="reserva-img" src="graficos/faixa_no_ano.png" alt="US$$ 2.000 no dia mais barato e no mais caro de cada ano, de 2012 a 2026" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver o pacote ano a ano em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela do pacote por ano, com rolagem">
+          <table id="tab-pacote">
+            <caption class="so-leitor">Valor da viagem em reais por ano, no valor e na moeda escolhidos. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="ano"><button type="button">Ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="media"><button type="button">Média do ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="minima"><button type="button">Dia mais barato<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="maxima"><button type="button">Dia mais caro<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="diferenca"><button type="button">Diferença<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="real"><button type="button">Média sem a inflação<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota-tabela">Cotação PTAX de venda vezes o valor digitado, sem IOF nem margem de banco ou casa de câmbio. "Sem a inflação" está em reais de $real_ultimo_mes (IPCA) e existe só para o dólar. * ano em andamento.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="dia-a-dia" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s2">Qual foi o maior tranco em 30 dias?</h2>
+      <p class="resposta">Uma alta de <strong>$alta30_pct%</strong> de $alta30_de a $alta30_ate: $alta30_reais a mais em US$$ 2.000. A segunda maior é recente, <strong>$alta30_2_pct%</strong> de $alta30_2_de a $alta30_2_ate ($alta30_2_reais a mais).</p>
+      <p class="apoio">A maior queda foi de $queda30_pct%, de $queda30_de a $queda30_ate: $queda30_reais a menos no mesmo pacote. As faixas no gráfico marcam esses três períodos.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <div class="campo">
+          <label for="periodo">Período</label>
+          <select id="periodo"><option value="todos">De 2012 até hoje</option></select>
+        </div>
+      </div>
+      <p class="painel-titulo so-com-js" id="dia-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-dia"></div>
+      <div class="legenda so-com-js" id="dia-legenda"></div>
+      <img class="reserva-img" src="graficos/cotacao_diaria.png" alt="Cotação diária do dólar e do euro em reais, de 2012 a 2026" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="inflacao" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s3">Descontada a inflação, o dólar está caro?</h2>
+      <p class="resposta">Em reais de $real_ultimo_mes, o dólar médio do mês foi de $real_min ($real_min_mes) a $real_max ($real_max_mes). Em $real_ultimo_mes estava em <strong>$real_ultimo</strong>, $real_ultimo_vs_media_pct% $real_ultimo_vs_media_lado da média do período ($real_media).</p>
+      <p class="apoio">A linha cheia é o dólar da época; a tracejada leva cada mês para reais de hoje com o IPCA. Em $real_max_mes, $real_max_nominal na época equivaliam a $real_max hoje.</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo so-com-js">Dólar médio do mês, em reais<span>Passe o mouse ou toque no gráfico. Com o teclado, use as setas.</span></p>
+      <div class="grafico so-com-js" id="graf-real"></div>
+      <div class="legenda so-com-js" id="real-legenda"></div>
+      <img class="reserva-img" src="graficos/dolar_corrigido_ipca.png" alt="Dólar médio do mês, com e sem a inflação brasileira" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="balanco" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 4</span>
+      <h2 id="s4">Que anos balançaram mais?</h2>
+      <p class="resposta">$dias1_max_ano, com <strong>$dias1_max dias úteis</strong> em que o dólar subiu ou caiu mais de 1%. O mais calmo foi $dias1_min_ano, com $dias1_min. Pelo desvio padrão da variação diária, o pico foi $vol_max_ano ($vol_max ponto percentual).</p>
+      <p class="apoio">O euro andou junto: a correlação das variações diárias com o dólar teve mediana de $correlacao_mediana por ano, e na média de cada ano ele custou de $euro_mais_caro_min% ($euro_mais_caro_min_ano) a $euro_mais_caro_max% ($euro_mais_caro_max_ano) a mais que o dólar. Numa regressão com os $reg_dias dias úteis de $reg_periodo, cada 1% de alta do dólar veio com $reg_inclinacao% de alta do euro, em média.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="medida-ano">
+          <legend>Medida</legend>
+          <button type="button" class="chip" data-valor="dias_mais_1pct" aria-pressed="true">Dias acima de 1%</button>
+          <button type="button" class="chip" data-valor="desvio_padrao_diario_pct" aria-pressed="false">Desvio padrão</button>
+          <button type="button" class="chip" data-valor="amplitude_pct" aria-pressed="false">Distância no ano</button>
+        </fieldset>
+        <fieldset class="alternar" id="moeda-ano">
+          <legend>Moeda</legend>
+          <button type="button" class="chip" data-valor="USD" aria-pressed="true">Dólar</button>
+          <button type="button" class="chip" data-valor="EUR" aria-pressed="false">Euro</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="ano-titulo" aria-live="polite"></p>
+      <ul class="colunas so-com-js" id="graf-ano" aria-describedby="ano-titulo"></ul>
+      <ul class="eixo so-com-js" id="eixo-ano" aria-hidden="true"></ul>
+      <div class="legenda so-com-js" id="ano-legenda"></div>
+      <img class="reserva-img" src="graficos/dias_mais_1pct.png" alt="Dias em que o dólar e o euro subiram ou caíram mais de 1%, por ano" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver todos os números por ano em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela anual, com rolagem">
+          <table id="tab-ano">
+            <caption class="so-leitor">Indicadores anuais da moeda escolhida. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="ano"><button type="button">Ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="media"><button type="button">Média<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="minima"><button type="button">Mínima<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="maxima"><button type="button">Máxima<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="variacao_ano_pct"><button type="button">Variação no ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="amplitude_pct"><button type="button">Distância no ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="desvio_padrao_diario_pct"><button type="button">Desvio padrão<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="dias_mais_1pct"><button type="button">Dias acima de 1%<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota-tabela">Cotações em reais. Variação no ano: último dia útil contra o último do ano anterior (2012 não tem). Distância no ano: dia mais caro contra o mais barato. Desvio padrão da variação diária, em pontos percentuais. * ano em andamento.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="o-que-fazer" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Para o orçamento</span>
+      <h2 id="s5">O que eu faria com isso</h2>
+      <p class="apoio">Para quem planeja uma viagem ou paga fornecedor lá fora. Não diz quando comprar moeda: os dados mostram o passado.</p>
+    </div>
+    <ol class="recomendacoes">
+      <li><div><b>Deixar folga no orçamento em reais.</b><span>Dentro de um ano, a distância entre o dia mais barato e o mais caro teve mediana de $amplitude_mediana_pct% e chegou a $amplitude_max_pct% em $amplitude_max_ano. Para US$$ 2.000, a mediana foi $diferenca_no_ano_mediana.</span></div></li>
+      <li><div><b>Dar prazo curto a orçamento convertido.</b><span>Em 30 dias o dólar já subiu $alta30_pct%. Quem passa preço em reais de um custo em dólar pode dizer por quanto tempo o valor vale.</span></div></li>
+      <li><div><b>Comparar anos em reais de hoje.</b><span>Na cotação da época o pacote ficou $pacote_vezes vezes mais caro de $pacote_ano_ini a $pacote_ano_fim; descontado o IPCA, a alta foi de $pacote_real_alta_pct%.</span></div></li>
+      <li><div><b>Somar IOF e a margem de quem vende.</b><span>A PTAX é a cotação de referência do Banco Central. No cartão e no balcão o valor pago fica acima dela.</span></div></li>
+    </ol>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s6">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s6">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL que o analise.py roda num banco SQLite.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd>Banco Central do Brasil: cotações PTAX de fechamento (taxa de venda) do dólar e do euro pela <a href="https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/">API Olinda</a> e IPCA mensal pela <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json">série 433 do SGS</a>.</dd></div>
+        <div><dt>Licença</dt><dd>Open Database License (ODbL), conforme as páginas dos conjuntos no <a href="https://dadosabertos.bcb.gov.br/dataset/taxas-de-cambio-todos-os-boletins-diarios">Portal de Dados Abertos do BC</a>.</dd></div>
+        <div><dt>Período</dt><dd>$periodo, $dias_uteis_usd dias úteis por moeda. Comparações entre anos usam os $n_anos_completos anos completos ($anos_completos); 2026 aparece como ano em andamento. O dólar da Olinda foi conferido com a série 1 do SGS em $conferencia_sgs1_ano: $conferencia_sgs1_encontrados de $conferencia_sgs1_dias dias iguais.</dd></div>
+        <div><dt>Contas</dt><dd>Pacote do ano = média das cotações diárias vezes o valor. Sem a inflação = média de cada mês corrigida pelo IPCA acumulado até $real_ultimo_mes (índice com SUM em janela no SQL). Variação diária com LAG; maiores movimentos de 30 dias com ROW_NUMBER por ano.</dd></div>
+        <div><dt>Cuidados</dt><dd>A PTAX não inclui IOF nem a margem de banco ou casa de câmbio. Ninguém compra na média do ano, por isso aparecem o dia mais barato e o mais caro. Correlação descreve, não explica. Análise de dados históricos, não é recomendação de investimento nem de quando comprar moeda.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/cambio-dolar-ptax">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: Banco Central do Brasil (PTAX e SGS 433), dados abertos, licença ODbL. Análise de dados históricos, não é recomendação de investimento.</p>
+    <p>Luan Carvalho · SQL (SQLite) · Python (pandas, matplotlib)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">$dados_json</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var T = D.texto;
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+  var COR = { USD: "#2B45D8", EUR: "#B4572A", tinta: "#18202D", grafite: "#475163", folha: "#F7F8F5", marca: "#F2C230" };
+  var NOME = { USD: "dólar", EUR: "euro" };
+  var SIMBOLO = { USD: "US$", EUR: "€" };
+
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined || isNaN(v)) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function reais(v, casas) { return v === null || v === undefined ? "sem dado" : "R$ " + num(v, casas || 0); }
+  function pct(v, casas) { return v === null || v === undefined ? "sem dado" : num(v, casas === undefined ? 1 : casas) + "%"; }
+  function milReais(v) { return v >= 1000 ? "R$ " + num(v / 1000, v % 1000 === 0 ? 0 : 1) + " mil" : reais(v); }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function dataBR(iso) { var p = iso.split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : MESES[+p[1] - 1] + "/" + p[0]; }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+  function sv(tag, attrs, texto) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function escalaBonita(max, passos) {
+    var bruto = max / passos, mag = Math.pow(10, Math.floor(Math.log10(bruto))), n = bruto / mag;
+    var passo = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+    return { passo: passo, max: Math.ceil(max / passo) * passo };
+  }
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 14; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.valor);
+      });
+    });
+  }
+  function legenda(alvo, partes) {
+    alvo.textContent = "";
+    partes.forEach(function (p) {
+      var s = el("span"), i = el("i", p.classe || "");
+      if (p.cor) { if (p.classe === "traco") i.style.borderColor = p.cor; else i.style.background = p.cor; }
+      s.appendChild(i); s.appendChild(document.createTextNode(p.texto)); alvo.appendChild(s);
+    });
+  }
+
+  // ---------- 1. pacote: faixa do dia mais barato ao mais caro, por ano ----------
+  var anual = {};
+  D.anual.forEach(function (a) { anual[a.moeda + a.ano] = a; });
+  var estPac = { valor: 2000, moeda: "USD", real: false };
+  var inputValor = document.getElementById("valor"), erroValor = document.getElementById("valor-erro");
+
+  function linhasPacote() {
+    return D.pacote.map(function (p) {
+      var a = anual[estPac.moeda + p.ano], k = estPac.valor / 2000, pre = estPac.moeda === "USD" ? "usd2000_" : "eur2000_";
+      return {
+        ano: p.ano, parcial: !!p.parcial, media: p[pre + "media"] * k, minima: p[pre + "dia_mais_barato"] * k, maxima: p[pre + "dia_mais_caro"] * k,
+        diferenca: (estPac.moeda === "USD" ? p.usd2000_diferenca_no_ano : p.eur2000_dia_mais_caro - p.eur2000_dia_mais_barato) * k, amplitude: a.amplitude_pct,
+        real: estPac.moeda === "USD" ? p.usd2000_reais_de_hoje * k : null
+      };
+    });
+  }
+
+  function desenharPacote(animar) {
+    var alvo = document.getElementById("graf-pacote");
+    var linhas = linhasPacote(), moeda = estPac.moeda, cor = COR[moeda];
+    var largura = alvo.clientWidth || 600, estreito = largura < 560;
+    var altura = estreito ? 300 : 340, m = { l: estreito ? 46 : 58, r: 6, t: 26, b: 28 };
+    var topo = Math.max.apply(null, linhas.map(function (l) { return Math.max(l.maxima, estPac.real && l.real ? l.real : 0); }));
+    var esc = escalaBonita(topo * 1.06, 5);
+    var w = largura - m.l - m.r, h = altura - m.t - m.b, passo = w / linhas.length;
+    function y(v) { return m.t + h - h * v / esc.max; }
+    var svg = sv("svg", { viewBox: "0 0 " + largura + " " + altura, role: "group", "aria-label": "Valor da viagem em reais por ano: dia mais barato, média e dia mais caro" });
+    for (var g = 0; g <= esc.max + 1e-9; g += esc.passo) {
+      svg.appendChild(sv("line", { "class": g === 0 ? "g-base" : "g-grade", x1: m.l, x2: largura - m.r, y1: y(g), y2: y(g) }));
+      svg.appendChild(sv("text", { "class": "g-rotulo", x: m.l - 8, y: y(g) + 4, "text-anchor": "end" }, milReais(g)));
+    }
+    var mostrarRotulo = passo >= 40;
+    linhas.forEach(function (l, i) {
+      var cx = m.l + passo * (i + 0.5), bw = Math.min(16, passo * 0.5);
+      var grupo = sv("g", { "class": "g-coluna", tabindex: "0", role: "img" });
+      var texto = l.ano + (l.parcial ? " (até " + T.usd_ultima_data + ")" : "") + ": média " + reais(l.media) + ", dia mais barato " + reais(l.minima) + ", dia mais caro " + reais(l.maxima) + ", diferença de " + reais(l.diferenca);
+      grupo.setAttribute("aria-label", texto);
+      grupo.appendChild(sv("rect", { "class": "g-fundo", x: m.l + passo * i + 1, y: m.t - 18, width: Math.max(passo - 2, 1), height: h + 18, rx: 3, fill: "transparent" }));
+      var faixa = sv("rect", { "class": "g-faixa", x: cx - bw / 2, y: y(l.maxima), width: bw, height: Math.max(y(l.minima) - y(l.maxima), 2), rx: 3, fill: cor, opacity: l.parcial ? 0.45 : 0.85 });
+      grupo.appendChild(faixa);
+      if (estPac.real && l.real !== null) grupo.appendChild(sv("circle", { cx: cx, cy: y(l.real), r: 4.5, fill: COR.folha, stroke: COR.tinta, "stroke-width": 2 }));
+      grupo.appendChild(sv("circle", { cx: cx, cy: y(l.media), r: 5, fill: COR.marca, stroke: COR.tinta, "stroke-width": 1.5 }));
+      if (mostrarRotulo) grupo.appendChild(sv("text", { "class": "g-valor", x: cx, y: Math.min(y(l.maxima), estPac.real && l.real !== null ? y(l.real) - 4 : Infinity) - 7, "text-anchor": "middle" }, "+" + num(l.diferenca / 1000, 1)));
+      var rot = String(l.ano).slice(passo < 34 ? 2 : 0) + (l.parcial ? "*" : "");
+      if (!(passo < 26 && i % 2)) grupo.appendChild(sv("text", { "class": "g-rotulo", x: cx, y: altura - 8, "text-anchor": "middle" }, passo < 34 ? "'" + rot : rot));
+      var linhasDica = [String(l.ano) + (l.parcial ? " (até " + T.usd_ultima_data + ")" : ""), "Média do ano: " + reais(l.media), "Dia mais barato: " + reais(l.minima), "Dia mais caro: " + reais(l.maxima), "Diferença: " + reais(l.diferenca) + " (" + pct(l.amplitude) + ")"];
+      if (l.real !== null) linhasDica.push("Média sem a inflação: " + reais(l.real));
+      function mostrar(e) { var r = faixa.getBoundingClientRect(); mostrarDica(linhasDica, e && e.clientX !== undefined ? e.clientX : r.left + r.width / 2, e && e.clientY !== undefined ? e.clientY : r.top); }
+      grupo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrar(e); });
+      grupo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrar(e); });
+      grupo.addEventListener("pointerleave", esconderDica);
+      grupo.addEventListener("focus", function () { if (grupo.matches(":focus-visible")) mostrar(); });
+      grupo.addEventListener("blur", esconderDica);
+      if (animar && !calmo) { faixa.style.transformOrigin = cx + "px " + y(l.minima) + "px"; faixa.style.transformBox = "view-box"; faixa.style.transform = "scaleY(0)"; faixa.style.transition = "transform 600ms cubic-bezier(0.16,1,0.3,1) " + Math.min(i * 30, 420) + "ms"; }
+      svg.appendChild(grupo);
+    });
+    alvo.textContent = ""; alvo.appendChild(svg);
+    if (animar && !calmo) requestAnimationFrame(function () { requestAnimationFrame(function () { svg.querySelectorAll(".g-faixa").forEach(function (f) { f.style.transform = "none"; }); }); });
+
+    var simbolo = SIMBOLO[moeda] + " " + num(estPac.valor);
+    document.getElementById("pacote-titulo").textContent = simbolo + " em reais, por ano · rótulo: diferença em mil reais";
+    var leg = [{ cor: cor, texto: "do dia mais barato ao mais caro" }, { classe: "ponto", cor: COR.marca, texto: "média do ano" }];
+    if (estPac.real) leg.push({ classe: "oco", texto: "média sem a inflação (reais de " + T.real_ultimo_mes + ")" });
+    leg.push({ cor: cor, texto: "* " + T.pacote_atual_ano + " até " + T.usd_ultima_data });
+    legenda(document.getElementById("pacote-legenda"), leg);
+    document.getElementById("pacote-legenda").lastChild.firstChild.style.opacity = "0.45";
+
+    var cheios = linhas.filter(function (l) { return !l.parcial; });
+    var ini = cheios[0], fim = cheios[cheios.length - 1];
+    var maior = cheios.reduce(function (b, l) { return l.diferenca > b.diferenca ? l : b; });
+    var r = document.getElementById("pacote-resumo"); r.textContent = "";
+    r.appendChild(document.createTextNode(simbolo + ": "));
+    r.appendChild(el("strong", null, reais(ini.media)));
+    r.appendChild(document.createTextNode(" na média de " + ini.ano + " e "));
+    r.appendChild(el("strong", null, reais(fim.media)));
+    r.appendChild(document.createTextNode(" na de " + fim.ano + ". A maior diferença entre o dia mais barato e o mais caro do mesmo ano foi de "));
+    r.appendChild(el("strong", null, reais(maior.diferenca)));
+    r.appendChild(document.createTextNode(", em " + maior.ano + "."));
+    desenharTabPacote();
+  }
+
+  inputValor.addEventListener("input", function () {
+    var v = Number(inputValor.value);
+    if (!inputValor.value || !isFinite(v) || v < 1 || v > 1000000) {
+      inputValor.setAttribute("aria-invalid", "true");
+      erroValor.textContent = "Digite um valor entre 1 e 1.000.000. O gráfico mostra o último valor válido.";
+      return;
+    }
+    inputValor.removeAttribute("aria-invalid"); erroValor.textContent = "";
+    estPac.valor = v; desenharPacote(false);
+  });
+  var opcaoReal = document.getElementById("opcao-real"), verReal = document.getElementById("ver-real");
+  verReal.addEventListener("change", function () { estPac.real = verReal.checked; desenharPacote(false); });
+  alternar(document.getElementById("moeda-pacote"), function (m) {
+    estPac.moeda = m;
+    document.getElementById("valor-simbolo").textContent = SIMBOLO[m];
+    opcaoReal.hidden = m !== "USD";
+    if (m !== "USD") { verReal.checked = false; estPac.real = false; }
+    desenharPacote(false);
+  });
+
+  // ---------- tabelas ordenáveis ----------
+  function tabelaOrdenavel(tabela, estado, redesenhar) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      th.querySelector("button").addEventListener("click", function () {
+        var campo = th.dataset.campo;
+        if (estado.campo === campo) estado.asc = !estado.asc;
+        else { estado.campo = campo; estado.asc = campo === "ano"; }
+        redesenhar();
+      });
+    });
+  }
+  function marcarOrdem(tabela, estado) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      var ativo = th.dataset.campo === estado.campo;
+      if (ativo) th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      th.querySelector(".seta").textContent = ativo ? (estado.asc ? "▲" : "▼") : "";
+    });
+  }
+  function ordenar(lista, estado) {
+    var c = estado.campo, s = estado.asc ? 1 : -1;
+    return lista.slice().sort(function (a, b) {
+      var x = a[c], y = b[c];
+      if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1;
+      return (x - y) * s;
+    });
+  }
+  function celula(tr, texto) { tr.appendChild(el("td", "num", texto)); }
+
+  var tabPac = document.getElementById("tab-pacote"), ordPac = { campo: "ano", asc: true };
+  function desenharTabPacote() {
+    var corpo = tabPac.tBodies[0]; corpo.textContent = "";
+    ordenar(linhasPacote(), ordPac).forEach(function (l) {
+      var tr = el("tr");
+      celula(tr, l.ano + (l.parcial ? "*" : "")); celula(tr, reais(l.media)); celula(tr, reais(l.minima));
+      celula(tr, reais(l.maxima)); celula(tr, reais(l.diferenca)); celula(tr, l.real === null ? "só dólar" : reais(l.real));
+      corpo.appendChild(tr);
+    });
+    marcarOrdem(tabPac, ordPac);
+  }
+  tabelaOrdenavel(tabPac, ordPac, desenharTabPacote);
+
+  // ---------- gráfico de linhas com cruz e dica (diário e mensal) ----------
+  function graficoLinhas(alvo, opc) {
+    var largura = alvo.clientWidth || 600, estreito = largura < 560;
+    var maiorNome = Math.max.apply(null, opc.series.map(function (s) { return s.nome.length; }));
+    var altura = estreito ? 280 : 340, m = { l: estreito ? 42 : 52, r: Math.round(maiorNome * 7 + 12), t: 14, b: 28 };
+    var n = opc.datas.length, w = largura - m.l - m.r, h = altura - m.t - m.b;
+    var todos = []; opc.series.forEach(function (s) { s.valores.forEach(function (v) { if (v !== null) todos.push(v); }); });
+    var vmin = Math.min.apply(null, todos), vmax = Math.max.apply(null, todos);
+    var esc = escalaBonita(vmax * 1.04, 5), base = opc.zero ? 0 : Math.max(0, Math.floor((vmin * 0.94) / esc.passo) * esc.passo);
+    function x(i) { return m.l + (n === 1 ? w / 2 : w * i / (n - 1)); }
+    function y(v) { return m.t + h - h * (v - base) / (esc.max - base); }
+    var svg = sv("svg", { viewBox: "0 0 " + largura + " " + altura, tabindex: "0", role: "img", "aria-label": opc.rotulo });
+    (opc.faixas || []).forEach(function (f) {
+      var i0 = opc.datas.indexOf(f.de), i1 = opc.datas.indexOf(f.ate);
+      if (i0 < 0 || i1 < 0) return;
+      svg.appendChild(sv("rect", { x: x(i0), y: m.t, width: Math.max(x(i1) - x(i0), 3), height: h, fill: f.cor, opacity: f.opacidade }));
+    });
+    for (var g = base; g <= esc.max + 1e-9; g += esc.passo) {
+      svg.appendChild(sv("line", { "class": g === base ? "g-base" : "g-grade", x1: m.l, x2: largura - m.r, y1: y(g), y2: y(g) }));
+      svg.appendChild(sv("text", { "class": "g-rotulo", x: m.l - 8, y: y(g) + 4, "text-anchor": "end" }, opc.fmtEixo(g)));
+    }
+    // eixo x: anos (ou meses quando o período é um ano só)
+    var marcas = [], ultimo = "";
+    opc.datas.forEach(function (d, i) { var chave = opc.umAno ? d.slice(0, 7) : d.slice(0, 4); if (chave !== ultimo) { marcas.push([i, chave]); ultimo = chave; } });
+    var cabe = Math.max(1, Math.ceil(marcas.length * (estreito ? 44 : 40) / w));
+    marcas.forEach(function (mk, k) {
+      if (k % cabe) return;
+      var rot = opc.umAno ? MESES[+mk[1].slice(5) - 1] : mk[1];
+      svg.appendChild(sv("text", { "class": "g-rotulo", x: x(mk[0]), y: altura - 8, "text-anchor": k === 0 ? "start" : "middle" }, rot));
+    });
+    opc.series.forEach(function (s) {
+      var d = "", aberto = false;
+      s.valores.forEach(function (v, i) { if (v === null) { aberto = false; return; } d += (aberto ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); aberto = true; });
+      var p = sv("path", { "class": "g-linha", d: d, stroke: s.cor });
+      if (s.tracejado) p.setAttribute("stroke-dasharray", "6 4");
+      svg.appendChild(p);
+      if (!s.tracejado && opc.animar && !calmo) p.classList.add("a-desenhar");
+    });
+    // rótulo direto no fim de cada linha, afastados para não se sobrepor
+    var fins = opc.series.map(function (s) {
+      for (var k = s.valores.length - 1; k >= 0; k--) if (s.valores[k] !== null) return { s: s, k: k, y: y(s.valores[k]) + 4 };
+    }).sort(function (a, b) { return a.y - b.y; });
+    for (var f = 1; f < fins.length; f++) if (fins[f].y - fins[f - 1].y < 15) fins[f].y = fins[f - 1].y + 15;
+    fins.forEach(function (fm) { svg.appendChild(sv("text", { "class": "g-nome", x: x(fm.k) + 6, y: fm.y }, fm.s.nome)); });
+    var cruz = sv("line", { "class": "g-cruz", y1: m.t, y2: m.t + h, visibility: "hidden" });
+    svg.appendChild(cruz);
+    var pontos = opc.series.map(function (s) { var c = sv("circle", { r: 4.5, fill: s.cor, stroke: COR.folha, "stroke-width": 2, visibility: "hidden" }); svg.appendChild(c); return c; });
+    var alvoR = sv("rect", { "class": "g-alvo", x: m.l, y: m.t, width: w, height: h });
+    svg.appendChild(alvoR);
+    var atual = n - 1;
+    function marcar(i, cx, cy) {
+      atual = i;
+      cruz.setAttribute("x1", x(i)); cruz.setAttribute("x2", x(i)); cruz.setAttribute("visibility", "visible");
+      opc.series.forEach(function (s, k) {
+        var v = s.valores[i];
+        if (v === null) pontos[k].setAttribute("visibility", "hidden");
+        else { pontos[k].setAttribute("cx", x(i)); pontos[k].setAttribute("cy", y(v)); pontos[k].setAttribute("visibility", "visible"); }
+      });
+      var r = svg.getBoundingClientRect(), escala = r.width / largura;
+      mostrarDica(opc.dica(i), cx !== undefined ? cx : r.left + x(i) * escala, cy !== undefined ? cy : r.top + m.t * escala + 10);
+    }
+    function apagar() { cruz.setAttribute("visibility", "hidden"); pontos.forEach(function (p) { p.setAttribute("visibility", "hidden"); }); esconderDica(); }
+    function indice(e) { var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * largura / r.width; return Math.max(0, Math.min(n - 1, Math.round((px - m.l) / w * (n - 1)))); }
+    svg.addEventListener("pointermove", function (e) { marcar(indice(e), e.clientX, e.clientY); });
+    svg.addEventListener("pointerdown", function (e) { marcar(indice(e), e.clientX, e.clientY); });
+    svg.addEventListener("pointerleave", apagar);
+    svg.addEventListener("blur", apagar);
+    svg.addEventListener("focus", function () { if (svg.matches(":focus-visible")) marcar(atual); });
+    svg.addEventListener("keydown", function (e) {
+      var passo = e.shiftKey ? Math.max(1, Math.round(n / 20)) : 1;
+      if (e.key === "ArrowRight") { marcar(Math.min(n - 1, atual + passo)); e.preventDefault(); }
+      else if (e.key === "ArrowLeft") { marcar(Math.max(0, atual - passo)); e.preventDefault(); }
+      else if (e.key === "Home") { marcar(0); e.preventDefault(); }
+      else if (e.key === "End") { marcar(n - 1); e.preventDefault(); }
+    });
+    alvo.textContent = ""; alvo.appendChild(svg);
+    if (opc.animar && !calmo) svg.querySelectorAll(".a-desenhar").forEach(function (p) {
+      var c = Math.ceil(p.getTotalLength()); p.style.setProperty("--comp", c); p.classList.add("desenhar");
+    });
+  }
+
+  // ---------- 2. dia a dia ----------
+  var selPeriodo = document.getElementById("periodo");
+  var anos = []; D.diario.forEach(function (d) { var a = d[0].slice(0, 4); if (anos.indexOf(a) < 0) anos.push(a); });
+  anos.slice().reverse().forEach(function (a) { var o = el("option", null, a === T.pacote_atual_ano + "" ? a + " (até " + T.usd_ultima_data + ")" : a); o.value = a; selPeriodo.appendChild(o); });
+  var altas = D.movimentos_30d.filter(function (m) { return m.tipo === "alta"; }).sort(function (a, b) { return b.variacao_30d_pct - a.variacao_30d_pct; }).slice(0, 2);
+  var queda = D.movimentos_30d.filter(function (m) { return m.tipo === "queda"; }).sort(function (a, b) { return a.variacao_30d_pct - b.variacao_30d_pct; })[0];
+  var FAIXAS = altas.map(function (m) { return { de: m.de, ate: m.ate, cor: COR.marca, opacidade: 0.55, mov: m }; })
+    .concat([{ de: queda.de, ate: queda.ate, cor: COR.grafite, opacidade: 0.18, mov: queda }]);
+
+  function desenharDia(animar) {
+    var p = selPeriodo.value;
+    var linhas = p === "todos" ? D.diario : D.diario.filter(function (d) { return d[0].slice(0, 4) === p; });
+    var datas = linhas.map(function (d) { return d[0]; });
+    var dentro = FAIXAS.filter(function (f) { return datas.indexOf(f.de) >= 0 && datas.indexOf(f.ate) >= 0; });
+    graficoLinhas(document.getElementById("graf-dia"), {
+      datas: datas, umAno: p !== "todos", animar: animar, zero: p === "todos",
+      rotulo: "Cotação diária do dólar e do euro em reais, " + (p === "todos" ? "de 2012 até " + T.usd_ultima_data : "em " + p) + ". Use as setas para percorrer os dias.",
+      series: [
+        { nome: "euro", cor: COR.EUR, valores: linhas.map(function (d) { return d[2]; }) },
+        { nome: "dólar", cor: COR.USD, valores: linhas.map(function (d) { return d[1]; }) }
+      ],
+      faixas: dentro,
+      fmtEixo: function (v) { return "R$ " + num(v, Number.isInteger(v) ? 0 : 1); },
+      dica: function (i) {
+        var d = linhas[i], ls = [dataBR(d[0]), "Dólar: R$ " + num(d[1], 4), "Euro: " + (d[2] === null ? "sem cotação" : "R$ " + num(d[2], 4)), "US$ 2.000 = " + reais(d[1] * 2000)];
+        dentro.forEach(function (f) { if (d[0] >= f.de && d[0] <= f.ate) ls.push((f.mov.tipo === "alta" ? "Dentro da alta de " : "Dentro da queda de ") + pct(Math.abs(f.mov.variacao_30d_pct)) + " em 30 dias"); });
+        return ls;
+      }
+    });
+    var ult = linhas[linhas.length - 1], pri = linhas[0];
+    document.getElementById("dia-titulo").textContent = "Cotação PTAX de venda, em reais · " + "de " + dataBR(pri[0]) + " a " + dataBR(ult[0]) + " · dólar de R$ " + num(pri[1], 2) + " para R$ " + num(ult[1], 2);
+    var leg = [{ classe: "traco", cor: COR.USD, texto: "dólar" }, { classe: "traco", cor: COR.EUR, texto: "euro" }];
+    if (dentro.some(function (f) { return f.mov.tipo === "alta"; })) leg.push({ cor: "rgba(242,194,48,0.55)", texto: "maiores altas em 30 dias" });
+    if (dentro.some(function (f) { return f.mov.tipo === "queda"; })) leg.push({ cor: "rgba(71,81,99,0.18)", texto: "maior queda em 30 dias" });
+    legenda(document.getElementById("dia-legenda"), leg);
+  }
+  selPeriodo.addEventListener("change", function () { desenharDia(false); });
+
+  // ---------- 3. dólar sem a inflação ----------
+  function desenharReal(animar) {
+    var R = D.dolar_real_mensal;
+    var mediaReal = R.reduce(function (s, r) { return s + r.dolar_reais_de_hoje; }, 0) / R.length;
+    graficoLinhas(document.getElementById("graf-real"), {
+      datas: R.map(function (r) { return r.mes; }), animar: animar, zero: true,
+      rotulo: "Dólar médio de cada mês, na cotação da época e em reais de " + T.real_ultimo_mes + ". Use as setas para percorrer os meses.",
+      series: [
+        { nome: "sem inflação", cor: COR.tinta, tracejado: true, valores: R.map(function (r) { return r.dolar_reais_de_hoje; }) },
+        { nome: "da época", cor: COR.USD, valores: R.map(function (r) { return r.dolar_medio; }) }
+      ],
+      fmtEixo: function (v) { return "R$ " + num(v, 0); },
+      dica: function (i) {
+        var r = R[i];
+        return [dataBR(r.mes), "Na época: R$ " + num(r.dolar_medio, 2), "Em reais de " + T.real_ultimo_mes + ": R$ " + num(r.dolar_reais_de_hoje, 2),
+                (r.dolar_reais_de_hoje >= mediaReal ? "Acima" : "Abaixo") + " da média do período (R$ " + num(mediaReal, 2) + ")"];
+      }
+    });
+    legenda(document.getElementById("real-legenda"), [
+      { classe: "traco", cor: COR.USD, texto: "dólar na cotação da época" },
+      { classe: "tracejado", texto: "em reais de " + T.real_ultimo_mes + " (IPCA)" }
+    ]);
+  }
+
+  // ---------- 4. balanço por ano ----------
+  var MEDIDAS = {
+    dias_mais_1pct: { titulo: "Dias úteis em que a moeda subiu ou caiu mais de 1%", fmt: function (v) { return num(v); }, dica: function (v) { return num(v) + " dias úteis"; } },
+    desvio_padrao_diario_pct: { titulo: "Desvio padrão da variação diária, em pontos percentuais", fmt: function (v) { return num(v, 2); }, dica: function (v) { return num(v, 2) + " ponto percentual"; } },
+    amplitude_pct: { titulo: "Distância entre o dia mais barato e o mais caro do ano", fmt: function (v) { return num(v, 1) + "%"; }, dica: function (v) { return pct(v); } }
+  };
+  var estAno = { medida: "dias_mais_1pct", moeda: "USD" };
+  var jaDesenhouAno = false;
+  function desenharAno() {
+    var lista = document.getElementById("graf-ano"), eixo = document.getElementById("eixo-ano");
+    var md = MEDIDAS[estAno.medida], c = estAno.medida;
+    var linhas = D.anual.filter(function (a) { return a.moeda === estAno.moeda; });
+    var max = Math.max.apply(null, linhas.map(function (a) { return a[c]; }));
+    var cheios = linhas.filter(function (a) { return !a.parcial; });
+    var maior = cheios.reduce(function (b, a) { return a[c] > b[c] ? a : b; });
+    var antes = {}; lista.querySelectorAll(".coluna-cheia").forEach(function (f) { antes[f.dataset.ano] = f.style.transform; });
+    lista.textContent = ""; eixo.textContent = "";
+    var cheias = [];
+    linhas.forEach(function (a) {
+      var li = el("li", "coluna"); li.tabIndex = 0;
+      var classe = a.parcial ? " parcial" : a === maior ? " destaque" : (estAno.moeda === "EUR" ? " euro" : "");
+      var f = el("span", "coluna-cheia" + classe); f.dataset.ano = a.ano; f.setAttribute("aria-hidden", "true");
+      var final = "scaleY(" + Math.max(a[c] / max, 0.004) + ")";
+      f.style.transform = jaDesenhouAno && antes[a.ano] && !calmo ? antes[a.ano] : (jaDesenhouAno || calmo ? final : "scaleY(0)");
+      var v = el("span", "coluna-valor" + (a === maior ? " sempre" : ""), md.fmt(a[c])); v.style.bottom = "calc(" + (100 * a[c] / max) + "% + 4px)"; v.setAttribute("aria-hidden", "true");
+      var linhasDica = [a.ano + (a.parcial ? " (até " + T.usd_ultima_data + ")" : "") + " · " + NOME[estAno.moeda], md.dica(a[c]),
+        "Média: R$ " + num(a.media, 2) + " · mín. R$ " + num(a.minima, 2) + " · máx. R$ " + num(a.maxima, 2)];
+      li.appendChild(f); li.appendChild(v); li.appendChild(el("span", "so-leitor", linhasDica.join(". ")));
+      function mostrar(e) { var r = li.getBoundingClientRect(); mostrarDica(linhasDica, e && e.clientX !== undefined ? e.clientX : r.left + r.width / 2, e && e.clientY !== undefined ? e.clientY : r.top + r.height * (1 - a[c] / max)); }
+      li.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrar(e); });
+      li.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrar(e); });
+      li.addEventListener("pointerleave", esconderDica);
+      li.addEventListener("focus", function () { if (li.matches(":focus-visible")) mostrar(); });
+      li.addEventListener("blur", esconderDica);
+      lista.appendChild(li); cheias.push([f, final]);
+      eixo.appendChild(el("li", null, String(a.ano).slice(2) + (a.parcial ? "*" : "")));
+    });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      cheias.forEach(function (p, i) { if (!jaDesenhouAno && !calmo) p[0].style.transitionDelay = Math.min(i * 25, 360) + "ms"; p[0].style.transform = p[1]; });
+      jaDesenhouAno = true;
+    }); });
+    document.getElementById("ano-titulo").textContent = md.titulo + " · " + NOME[estAno.moeda] + " · anos com dois dígitos no eixo";
+    legenda(document.getElementById("ano-legenda"), [
+      { cor: COR.marca, texto: "maior entre os anos completos (" + maior.ano + ")" },
+      { cor: estAno.moeda === "EUR" ? COR.EUR : COR.USD, texto: "demais anos" },
+      { cor: "#7D8696", texto: "* " + T.pacote_atual_ano + " em andamento" }
+    ]);
+    desenharTabAno();
+  }
+  alternar(document.getElementById("medida-ano"), function (v) { estAno.medida = v; desenharAno(); });
+  alternar(document.getElementById("moeda-ano"), function (v) { estAno.moeda = v; desenharAno(); });
+
+  var tabAno = document.getElementById("tab-ano"), ordAno = { campo: "ano", asc: true };
+  function desenharTabAno() {
+    var corpo = tabAno.tBodies[0]; corpo.textContent = "";
+    ordenar(D.anual.filter(function (a) { return a.moeda === estAno.moeda; }), ordAno).forEach(function (a) {
+      var tr = el("tr");
+      celula(tr, a.ano + (a.parcial ? "*" : "")); celula(tr, "R$ " + num(a.media, 2)); celula(tr, "R$ " + num(a.minima, 2)); celula(tr, "R$ " + num(a.maxima, 2));
+      celula(tr, a.variacao_ano_pct === null ? "sem dado" : (a.variacao_ano_pct > 0 ? "+" : "") + pct(a.variacao_ano_pct));
+      celula(tr, pct(a.amplitude_pct)); celula(tr, num(a.desvio_padrao_diario_pct, 2)); celula(tr, num(a.dias_mais_1pct));
+      corpo.appendChild(tr);
+    });
+    marcarOrdem(tabAno, ordAno);
+  }
+  tabelaOrdenavel(tabAno, ordAno, desenharTabAno);
+
+  // ---------- primeira pintura e redimensionamento ----------
+  desenharPacote(true); desenharDia(true); desenharReal(true); desenharAno();
+  var larguraAntes = window.innerWidth, espera;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === larguraAntes) return;
+    larguraAntes = window.innerWidth; clearTimeout(espera);
+    espera = setTimeout(function () { esconderDica(); desenharPacote(false); desenharDia(false); desenharReal(false); }, 150);
+  });
+})();
+</script>
+</body>
+</html>
