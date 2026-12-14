@@ -50,13 +50,13 @@ SGS_IPCA = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados"
 SGS_DOLAR = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados"  # só para conferência
 
 # mesma identidade do portfólio; dólar e euro conferidos com o validador de paleta da skill dataviz
-AZUL = "#2B45D8"     # dólar (cobalto)
+AZUL = "#0E5C6B"     # dólar (petróleo)
 LARANJA = "#B4572A"  # euro (cobre)
-CINZA = "#7D8696"
-TEXTO = "#18202D"
-GRAFITE = "#475163"
-MARCA_TEXTO = "#F2C230"
-PAPEL = "#ECEEE9"
+CINZA = "#8A8478"
+TEXTO = "#1C1B18"
+GRAFITE = "#57524A"
+MARCA_TEXTO = "#C8E06A"
+PAPEL = "#F3EFE6"
 GRADE = "#e6e9ed"
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 
@@ -527,7 +527,7 @@ def imagem_linkedin(pacote, t):
         ax.spines[lado].set_color("#B9C0B4")
     fig.text(0.07, 0.675, "US$ 2.000 em reais, do dia mais barato ao mais caro de cada ano",
              fontsize=11.5, color=TEXTO, fontweight="bold")
-    fig.text(0.07, 0.653, "ponto amarelo: média do ano · rótulo: diferença em mil reais", fontsize=10, color=GRAFITE)
+    fig.text(0.07, 0.653, "ponto verde-limão: média do ano · rótulo: diferença em mil reais", fontsize=10, color=GRAFITE)
     fig.text(0.07, 0.135, f"* {t['pacote_atual_ano']} até {t['usd_ultima_data']}. Cotação PTAX de venda, sem IOF.",
              fontsize=9.5, color=GRAFITE)
     fig.text(0.07, 0.075, "Luan Carvalho · github.com/CarvalhoO3/cambio-dolar-ptax", fontsize=11.5,
@@ -567,7 +567,8 @@ def gerar_painel(t, conclusoes, r, diario):
     amp = r["02_anual"]
     amp = amp[(amp.moeda == "USD") & (amp.ano == t["pacote_ano_fim"])].iloc[0]
     barato, media, caro = fim.usd2000_dia_mais_barato, fim.usd2000_media, fim.usd2000_dia_mais_caro
-    valores = dict(t)
+    # espaço que não quebra entre "R$" e o número, para o valor não ficar partido em duas linhas
+    valores = {k: v.replace("R$ ", "R$\u00a0") if isinstance(v, str) else v for k, v in t.items()}
     valores.update({
         "regua_ano": t["pacote_ano_fim"],
         "regua_barato": reais(barato),
@@ -607,6 +608,7 @@ def estatistica_euro_dolar(diario, t):
     residuo = y - (intercepto + inclinacao * x)
     erro_padrao = math.sqrt((residuo ** 2).sum() / (n - 2) / ((x - x.mean()) ** 2).sum())
     estat_t = inclinacao / erro_padrao
+    ic_inf, ic_sup = inclinacao - 1.96 * erro_padrao, inclinacao + 1.96 * erro_padrao
     p_valor = math.erfc(abs(estat_t) / math.sqrt(2))
     return {
         "reg_dias": f"{n:,}".replace(",", "."),
@@ -616,7 +618,29 @@ def estatistica_euro_dolar(diario, t):
         "reg_correlacao": br(r, 2),
         "reg_r2_pct": br(100 * r * r, 0),
         "reg_t": br(estat_t, 1),
+        "reg_ic_inf": br(ic_inf, 2),
+        "reg_ic_sup": br(ic_sup, 2),
         "reg_p_valor": "menor que 0,001" if p_valor < 0.001 else br(p_valor, 3),
+    }
+
+
+def estatistica_amplitude(pacote):
+    """Intervalo de 95% para a mediana da diferença no ano (bootstrap dos anos completos).
+
+    Cada ano completo vira uma observação (14 valores). Sorteio os anos com reposição
+    10.000 vezes, com semente fixa para o resultado se repetir, e fico com os percentis
+    2,5 e 97,5 das medianas sorteadas.
+    """
+    import numpy as np
+    valores = pacote[pacote.parcial == 0]["usd2000_diferenca_no_ano"].to_numpy()
+    gerador = np.random.default_rng(20120101)
+    sorteios = gerador.choice(valores, size=(10_000, len(valores)), replace=True)
+    medianas = np.median(sorteios, axis=1)
+    inf, sup = np.percentile(medianas, [2.5, 97.5])
+    return {
+        "diferenca_no_ano_ic_inf": reais(inf),
+        "diferenca_no_ano_ic_sup": reais(sup),
+        "bootstrap_sorteios": "10.000",
     }
 
 
@@ -641,13 +665,20 @@ def main():
 
     t, conclusoes = calcular_numeros(r)
     t.update(estatistica_euro_dolar(diario, t))
+    t.update(estatistica_amplitude(r["03_pacote_viagem"]))
     conclusoes.append(
         f"Estatística (regressão linear em Python, {t['reg_dias']} dias úteis de "
         f"{t['reg_periodo']}): num dia em que o dólar subiu 1% contra o real, o euro subiu em "
         f"média {t['reg_inclinacao']}%. A correlação diária no período todo foi "
         f"{t['reg_correlacao']}, então o dólar explica cerca de {t['reg_r2_pct']}% do sobe e "
         f"desce diário do euro; o restante a regressão não explica. A chance de "
-        f"uma relação assim aparecer por acaso é {t['reg_p_valor']} (teste t da inclinação).")
+        f"uma relação assim aparecer por acaso é {t['reg_p_valor']} (teste t da inclinação), "
+        f"e o intervalo de 95% da inclinação vai de {t['reg_ic_inf']} a {t['reg_ic_sup']}.")
+    conclusoes.append(
+        f"Intervalo da diferença no ano: com {t['bootstrap_sorteios']} sorteios dos "
+        f"{t['n_anos_completos']} anos completos (bootstrap), o intervalo de 95% da mediana de "
+        f"{t['diferenca_no_ano_mediana']} vai de {t['diferenca_no_ano_ic_inf']} a "
+        f"{t['diferenca_no_ano_ic_sup']}. Com só {t['n_anos_completos']} anos, o intervalo é largo.")
     grafico_pacote(r["03_pacote_viagem"], t)
     grafico_cotacao(diario)
     grafico_dolar_real(r["06_dolar_real_mensal"], t)

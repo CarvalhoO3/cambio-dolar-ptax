@@ -2,7 +2,9 @@
 
 [English version](README.en.md)
 
-Dentro do mesmo ano, comprar US$ 2.000 no dia mais caro custou **R$ 1.854 a mais** do que no dia mais barato, na mediana de 2012 a 2025. A conta usa a PTAX, a cotação de referência do Banco Central.
+Quem fecha hoje um custo de US$ 2.000 para pagar em algum dia do mesmo ano precisa de quanta folga em reais?
+
+Dentro do mesmo ano, comprar US$ 2.000 no dia mais caro custou **R$ 1.854 a mais** do que no dia mais barato, na mediana de 2012 a 2025. Como são só 14 anos, calculei o intervalo de 95% dessa mediana por bootstrap: de R$ 1.102 a R$ 2.173. A conta usa a PTAX, a cotação de referência do Banco Central.
 
 | Número | O que mede |
 |---|---|
@@ -80,7 +82,7 @@ FROM cotacoes;
 
 ### O euro segue o dólar?
 
-Uma regressão linear em numpy da variação diária do euro sobre a do dólar, nos 3.516 dias úteis de 2012 a 2025: num dia em que o dólar subiu 1% contra o real, o euro subiu em média 0,86%. A correlação foi 0,85, então o dólar explica cerca de 72% do sobe e desce diário do euro (R²); o restante a regressão não explica. O teste t da inclinação dá chance menor que 0,001 de uma relação assim aparecer por acaso. Para quem paga em euro, a folga calculada no dólar é ponto de partida, sem cobrir tudo. Na média de cada ano, o euro custou de 5,4% (2022) a 32,9% (2013) a mais que o dólar, e o pacote de € 2.000 foi de R$ 5.021 em 2012 para R$ 12.619 em 2025.
+Uma regressão linear em numpy da variação diária do euro sobre a do dólar, nos 3.516 dias úteis de 2012 a 2025: num dia em que o dólar subiu 1% contra o real, o euro subiu em média 0,86%. A correlação foi 0,85, então o dólar explica cerca de 72% do sobe e desce diário do euro (R²); o restante a regressão não explica. O teste t da inclinação dá chance menor que 0,001 de uma relação assim aparecer por acaso, e o intervalo de 95% da inclinação vai de 0,84 a 0,88. Para quem paga em euro, a folga calculada no dólar é ponto de partida, sem cobrir tudo. Na média de cada ano, o euro custou de 5,4% (2022) a 32,9% (2013) a mais que o dólar, e o pacote de € 2.000 foi de R$ 5.021 em 2012 para R$ 12.619 em 2025.
 
 ![Quanto custou um pacote de US$ 2.000, ano a ano](graficos/pacote_viagem.png)
 
@@ -92,6 +94,23 @@ Uma regressão linear em numpy da variação diária do euro sobre a do dólar, 
 - Na variação em 30 dias, cada dia útil é comparado com o último dia útil até 30 dias corridos antes.
 - A volatilidade é o desvio padrão amostral da variação diária. Em 2012 o primeiro dia não tem variação, e o ano não tem variação anual, porque a base começa nele.
 - A correlação descreve como as moedas andaram juntas contra o real; ela não diz por quê.
+- O intervalo da mediana trata cada ano como uma observação: com 14 anos ele fica largo. O intervalo da inclinação supõe dias independentes; como o câmbio tem semanas calmas e semanas agitadas em sequência, o intervalo verdadeiro deve ser um pouco mais largo que o calculado.
+
+## Escolhas que fiz
+
+Comecei a série em 2012 mesmo com a API tendo cotações mais antigas. Perdi anos interessantes, mas misturar a PTAX antiga com a calculada pela regra de 2011 deixaria a comparação entre anos com duas réguas diferentes.
+
+Nos movimentos de 30 dias, uma lista dos maiores valores da série inteira teria no topo vários dias seguidos do mesmo episódio. Por isso guardo só o maior de cada ano com `ROW_NUMBER()`, e cada linha da tabela é um episódio diferente.
+
+Resumi a diferença dentro do ano pela mediana dos 14 anos. Para dar um intervalo a ela com tão poucas observações, escolhi o bootstrap com semente fixa: rodando o script de novo, o intervalo sai igual.
+
+Errei uma vez no painel: o simulador recalculava a diferença de 2020 a partir de valores já arredondados e mostrava R$ 1 a menos que o `numeros.json`. Troquei a conta para usar as colunas do CSV, e os dois passaram a bater.
+
+## Depois daqui
+
+- Trocar o erro padrão da regressão por um robusto à volatilidade que muda no tempo (Newey-West), para ver quanto o intervalo da inclinação alarga.
+- Somar IOF e uma margem típica de casa de câmbio no simulador, deixando claro de onde vem cada taxa.
+- Agendar a atualização mensal, para o ano em andamento e o IPCA entrarem sem rodar nada à mão.
 
 ## Comandos
 
@@ -101,3 +120,5 @@ python -I analise.py
 ```
 
 Na primeira vez o script baixa os dados para `dados/`, fora do git; depois usa os arquivos baixados (apague a pasta para atualizar até hoje). Saem as 6 consultas da pasta [`sql/`](sql/) em CSV em `resultados/`, os números do texto em `resultados/numeros.json` e `resultados/conclusoes.md`, os gráficos em [`graficos/`](graficos/) e o `painel.html`, montado a partir de `painel_modelo.html` com os dados de `resultados/painel_dados.json`. Feito com SQL (SQLite, CTE e funções de janela), Python, pandas, numpy, matplotlib, requests e HTML/CSS/JavaScript.
+
+O código está sob a [licença MIT](LICENSE). Os dados do Banco Central seguem a ODbL, com crédito à fonte.

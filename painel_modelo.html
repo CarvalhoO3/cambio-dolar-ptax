@@ -5,30 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Câmbio e custo de viagem: dólar e euro desde 2012 | Luan Carvalho</title>
 <meta name="description" content="Painel com as cotações PTAX do dólar e do euro (Banco Central) de $periodo: quanto um pacote de viagem em moeda estrangeira custou em reais a cada ano e quanto ele balança dentro do ano.">
-<meta name="theme-color" content="#ECEEE9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F3EFE6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%231C1B18'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23C8E06A'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%231C1B18'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
-   Detalhe próprio deste painel: a "régua do ano", do dia mais barato ao mais caro. */
+/* Identidade deste painel: papel creme de cédula, tinta quase preta, petróleo para o dólar
+   e para ação, cobre para o euro e verde-limão só no dado que importa.
+   Números em IBM Plex Mono, como num quadro de cotações.
+   Detalhe próprio: a "régua do ano", do dia mais barato ao mais caro. */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
+  --papel: #F3EFE6;
+  --papel-2: #E8E2D4;
+  --folha: #FBF9F4;
+  --tinta: #1C1B18;
+  --grafite: #57524A;
+  --linha: rgba(28, 27, 24, 0.16);
+  --linha-forte: rgba(28, 27, 24, 0.32);
+  --cobalto: #0E5C6B;
+  --cobalto-escuro: #0A4652;
   --cobre: #B4572A;
-  --marca-texto: #F2C230;
-  --apagado: #7D8696;
+  --marca-texto: #C8E06A;
+  --apagado: #8A8478;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -115,7 +117,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .regua-pontas { display: flex; justify-content: space-between; gap: 1rem; margin: 0.75rem 0 0; }
 .regua-pontas div { display: grid; font-size: var(--mini); color: var(--grafite); line-height: 1.35; }
 .regua-pontas div:last-child { text-align: right; }
-.regua-pontas b { font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem); color: var(--tinta); letter-spacing: -0.02em; }
+.regua-pontas b { font-family: var(--fonte-num); font-weight: 600; font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem); color: var(--tinta); letter-spacing: -0.02em; }
 .regua-nota { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
 .regua-nota strong { color: var(--tinta); }
 
@@ -123,7 +125,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
 .indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
 .ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor { font-family: var(--fonte-num); font-size: var(--numero); font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
 .ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
 .ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
 
@@ -219,7 +221,7 @@ input[aria-invalid="true"] { border-color: #B3261E; }
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(28, 27, 24, 0.22);
   opacity: 0; transition: opacity 120ms; font-variant-numeric: tabular-nums;
 }
 .dica.visivel { opacity: 1; }
@@ -290,7 +292,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#C8E06A"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· portfólio</small></span>
   </a>
   <nav aria-label="Seções do painel">
@@ -307,7 +309,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
   <section class="topo" aria-labelledby="titulo">
     <p class="sobrelinha">Cotação PTAX de venda, dólar e euro · $periodo</p>
     <h1 id="titulo">Uma viagem paga em dólar, convertida em reais em cada ano e dentro do ano</h1>
-    <p class="lide">Na mediana dos anos de $anos_completos, comprar US$$ 2.000 no dia mais caro do ano custou <span class="grifo">$diferenca_no_ano_mediana a mais</span> do que no dia mais barato do mesmo ano.</p>
+    <p class="lide">Na mediana dos anos de $anos_completos, comprar US$$ 2.000 no dia mais caro do ano custou <span class="grifo">$diferenca_no_ano_mediana a mais</span> do que no dia mais barato do mesmo ano. Com só $n_anos_completos anos, o intervalo de 95% dessa mediana vai de $diferenca_no_ano_ic_inf a $diferenca_no_ano_ic_sup.</p>
     <p class="aviso">Análise de dados históricos, não é recomendação de investimento nem de quando comprar moeda.</p>
 
     <div class="regua-bloco" role="group" aria-labelledby="regua-titulo">
@@ -422,7 +424,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
       <span class="num">Pergunta 4</span>
       <h2 id="s4">Que anos balançaram mais?</h2>
       <p class="resposta">$dias1_max_ano, com <strong>$dias1_max dias úteis</strong> em que o dólar subiu ou caiu mais de 1%. O mais calmo foi $dias1_min_ano, com $dias1_min. Pelo desvio padrão da variação diária, o pico foi $vol_max_ano ($vol_max ponto percentual).</p>
-      <p class="apoio">O euro andou junto: a correlação das variações diárias com o dólar teve mediana de $correlacao_mediana por ano, e na média de cada ano ele custou de $euro_mais_caro_min% ($euro_mais_caro_min_ano) a $euro_mais_caro_max% ($euro_mais_caro_max_ano) a mais que o dólar. Numa regressão com os $reg_dias dias úteis de $reg_periodo, cada 1% de alta do dólar veio com $reg_inclinacao% de alta do euro, em média.</p>
+      <p class="apoio">O euro andou junto: a correlação das variações diárias com o dólar teve mediana de $correlacao_mediana por ano, e na média de cada ano ele custou de $euro_mais_caro_min% ($euro_mais_caro_min_ano) a $euro_mais_caro_max% ($euro_mais_caro_max_ano) a mais que o dólar. Numa regressão com os $reg_dias dias úteis de $reg_periodo, cada 1% de alta do dólar veio com $reg_inclinacao% de alta do euro, em média (intervalo de 95%: $reg_ic_inf a $reg_ic_sup).</p>
     </div>
     <div class="painel">
       <div class="painel-topo so-com-js">
@@ -469,7 +471,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
   <section class="secao" id="o-que-fazer" aria-labelledby="s5">
     <div class="secao-cabeca">
       <span class="num">Para o orçamento</span>
-      <h2 id="s5">O que eu faria com isso</h2>
+      <h2 id="s5">Antes de fechar o orçamento</h2>
       <p class="apoio">Para quem planeja uma viagem ou paga fornecedor lá fora. Não diz quando comprar moeda: os dados mostram o passado.</p>
     </div>
     <ol class="recomendacoes">
@@ -491,8 +493,8 @@ details.ver-tabela summary:hover { text-decoration: underline; }
         <div><dt>Fonte</dt><dd>Banco Central do Brasil: cotações PTAX de fechamento (taxa de venda) do dólar e do euro pela <a href="https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/">API Olinda</a> e IPCA mensal pela <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json">série 433 do SGS</a>.</dd></div>
         <div><dt>Licença</dt><dd>Open Database License (ODbL), conforme as páginas dos conjuntos no <a href="https://dadosabertos.bcb.gov.br/dataset/taxas-de-cambio-todos-os-boletins-diarios">Portal de Dados Abertos do BC</a>.</dd></div>
         <div><dt>Período</dt><dd>$periodo, $dias_uteis_usd dias úteis por moeda. Comparações entre anos usam os $n_anos_completos anos completos ($anos_completos); 2026 aparece como ano em andamento. O dólar da Olinda foi conferido com a série 1 do SGS em $conferencia_sgs1_ano: $conferencia_sgs1_encontrados de $conferencia_sgs1_dias dias iguais.</dd></div>
-        <div><dt>Contas</dt><dd>Pacote do ano = média das cotações diárias vezes o valor. Sem a inflação = média de cada mês corrigida pelo IPCA acumulado até $real_ultimo_mes (índice com SUM em janela no SQL). Variação diária com LAG; maiores movimentos de 30 dias com ROW_NUMBER por ano.</dd></div>
-        <div><dt>Cuidados</dt><dd>A PTAX não inclui IOF nem a margem de banco ou casa de câmbio. Ninguém compra na média do ano, por isso aparecem o dia mais barato e o mais caro. Correlação descreve, não explica. Análise de dados históricos, não é recomendação de investimento nem de quando comprar moeda.</dd></div>
+        <div><dt>Contas</dt><dd>Pacote do ano = média das cotações diárias vezes o valor. Sem a inflação = média de cada mês corrigida pelo IPCA acumulado até $real_ultimo_mes (índice com SUM em janela no SQL). Variação diária com LAG; maiores movimentos de 30 dias com ROW_NUMBER por ano. Intervalo de 95% da mediana por bootstrap dos $n_anos_completos anos completos ($bootstrap_sorteios sorteios); o da inclinação vem do erro padrão da regressão.</dd></div>
+        <div><dt>Cuidados</dt><dd>A PTAX não inclui IOF nem a margem de banco ou casa de câmbio. Ninguém compra na média do ano, por isso aparecem o dia mais barato e o mais caro. A correlação mostra que as moedas andaram juntas e não diz por quê. São dados históricos e não servem como recomendação de investimento nem de quando comprar moeda.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/cambio-dolar-ptax">Ver o código no GitHub</a>
@@ -518,7 +520,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
   var T = D.texto;
   var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var NS = "http://www.w3.org/2000/svg";
-  var COR = { USD: "#2B45D8", EUR: "#B4572A", tinta: "#18202D", grafite: "#475163", folha: "#F7F8F5", marca: "#F2C230" };
+  var COR = { USD: "#0E5C6B", EUR: "#B4572A", tinta: "#1C1B18", grafite: "#57524A", folha: "#FBF9F4", marca: "#C8E06A" };
   var NOME = { USD: "dólar", EUR: "euro" };
   var SIMBOLO = { USD: "US$", EUR: "€" };
 
@@ -833,8 +835,8 @@ details.ver-tabela summary:hover { text-decoration: underline; }
     var ult = linhas[linhas.length - 1], pri = linhas[0];
     document.getElementById("dia-titulo").textContent = "Cotação PTAX de venda, em reais · " + "de " + dataBR(pri[0]) + " a " + dataBR(ult[0]) + " · dólar de R$ " + num(pri[1], 2) + " para R$ " + num(ult[1], 2);
     var leg = [{ classe: "traco", cor: COR.USD, texto: "dólar" }, { classe: "traco", cor: COR.EUR, texto: "euro" }];
-    if (dentro.some(function (f) { return f.mov.tipo === "alta"; })) leg.push({ cor: "rgba(242,194,48,0.55)", texto: "maiores altas em 30 dias" });
-    if (dentro.some(function (f) { return f.mov.tipo === "queda"; })) leg.push({ cor: "rgba(71,81,99,0.18)", texto: "maior queda em 30 dias" });
+    if (dentro.some(function (f) { return f.mov.tipo === "alta"; })) leg.push({ cor: "rgba(200,224,106,0.55)", texto: "maiores altas em 30 dias" });
+    if (dentro.some(function (f) { return f.mov.tipo === "queda"; })) leg.push({ cor: "rgba(87,82,74,0.18)", texto: "maior queda em 30 dias" });
     legenda(document.getElementById("dia-legenda"), leg);
   }
   selPeriodo.addEventListener("change", function () { desenharDia(false); });
@@ -908,7 +910,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
     legenda(document.getElementById("ano-legenda"), [
       { cor: COR.marca, texto: "maior entre os anos completos (" + maior.ano + ")" },
       { cor: estAno.moeda === "EUR" ? COR.EUR : COR.USD, texto: "demais anos" },
-      { cor: "#7D8696", texto: "* " + T.pacote_atual_ano + " em andamento" }
+      { cor: "#8A8478", texto: "* " + T.pacote_atual_ano + " em andamento" }
     ]);
     desenharTabAno();
   }

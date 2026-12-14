@@ -2,7 +2,9 @@
 
 [Versão em português](README.md)
 
-Within the same year, buying USD 2,000 on the most expensive day cost **BRL 1,854 more** than on the cheapest day, at the 2012 to 2025 median. The rate used is PTAX, the Central Bank of Brazil reference rate.
+If you lock in a USD 2,000 cost today and pay it on some day within the same year, how much room in reais do you need?
+
+At the 2012 to 2025 median, buying USD 2,000 on the most expensive day of a year cost **BRL 1,854 more** than on the cheapest day of that same year. With only 14 years behind that median, I bootstrapped a 95% interval: BRL 1,102 to BRL 2,173. The rate used is PTAX, the Central Bank of Brazil reference rate.
 
 | Number | What it measures |
 |---|---|
@@ -17,23 +19,40 @@ The [dashboard](https://carvalhoo3.github.io/cambio-dolar-ptax/painel.html) (in 
 
 Historical data; not investment advice nor a suggestion of when to buy currency.
 
-## Before closing a travel budget
+## Data and license
 
-Leave room in reais, give any converted price a short validity (the dollar has risen 18.7% in 30 days), compare years in today's reais, and add IOF tax and the seller's margin, which put card and cash prices above PTAX.
+Central Bank of Brazil: PTAX closing selling rates for USD and EUR from the [Olinda PTAX API](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/) and monthly IPCA from [SGS series 433](https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json), 02/01/2012 to 07/12/2026, 3,749 business days per currency. The data is published under the Open Data Commons Open Database License (ODbL), as stated on the [exchange rates dataset page](https://dadosabertos.bcb.gov.br/dataset/taxas-de-cambio-todos-os-boletins-diarios) of the Central Bank open data portal. The code in this repository is under the [MIT license](LICENSE).
 
-## Where the rates come from
+Before any calculation the script checks for repeated dates, empty or out-of-range rates, weekend dates, gaps and months without IPCA. The API returned 23/04/2025 twice with the same rate, so one copy was dropped. I also compared the Olinda dollar with SGS series 1: all 252 days of 2025 match.
 
-Central Bank of Brazil: PTAX closing selling rates for USD and EUR from the [Olinda PTAX API](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/) and monthly IPCA from [SGS series 433](https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json), 02/01/2012 to 07/12/2026. License: Open Data Commons Open Database License (ODbL), as stated on the [exchange rates dataset page](https://dadosabertos.bcb.gov.br/dataset/taxas-de-cambio-todos-os-boletins-diarios) of the Central Bank open data portal.
+## How the numbers are built
 
-## Three calculations behind the numbers
+Every number above comes from `resultados/numeros.json`, written by `analise.py` from the SQL files in [`sql/`](sql/).
 
-The 30-day moves come from three chained CTEs with `ROW_NUMBER()` in [`sql/04_movimentos_30_dias.sql`](sql/04_movimentos_30_dias.sql); inflation is accumulated with `exp(SUM(ln(1 + ipca)) OVER (ORDER BY mes))`; and a linear regression in numpy over 3,516 business days shows that on a day the dollar rose 1% against the real, the euro rose 0.86% on average (correlation 0.85, so the dollar explains about 72% of the euro's daily moves).
+The 30-day moves use three chained CTEs in [`sql/04_movimentos_30_dias.sql`](sql/04_movimentos_30_dias.sql). Each business day is compared with the last business day at least 30 calendar days earlier, and `ROW_NUMBER() OVER (PARTITION BY ano ...)` keeps only the largest rise and fall of each year, so the same episode does not fill the list on consecutive days. Inflation is accumulated with `exp(SUM(ln(1 + ipca)) OVER (ORDER BY mes))`, since SQLite has no product aggregate; daily changes use `LAG`.
 
-## Commands
+A linear regression in numpy over 3,516 business days shows that on a day the dollar rose 1% against the real, the euro rose 0.86% on average (95% interval 0.84 to 0.88, t-test p below 0.001). The correlation is 0.85, so the dollar accounts for about 72% of the euro's daily moves.
+
+## Limits
+
+- PTAX is the interbank reference. Card and cash prices add IOF tax and the seller's margin.
+- The bootstrap treats each year as one observation, so with 14 years the interval is wide.
+- The regression interval assumes independent days. Exchange rates have calm and turbulent stretches, so the true interval is probably a bit wider.
+- Correlation describes how the two currencies moved together against the real; it does not say why.
+
+## Choices I made
+
+I started in 2012 on purpose: in July 2011 PTAX became the average of four daily dealer surveys (Circular 3,506), and mixing both rules would compare years with two different rulers. I summarised the within-year gap with the median and used a bootstrap with a fixed seed, so a rerun gives the same interval. One mistake I caught: the dashboard simulator recomputed the 2020 gap from rounded values and showed BRL 1 less than `numeros.json`; it now reads the CSV columns and both match.
+
+## Next
+
+Swap the regression standard error for a Newey-West one, add IOF and a typical exchange-house margin to the simulator with their sources, and schedule a monthly refresh.
+
+## Run it
 
 ```
 python -m pip install pandas matplotlib requests
 python -I analise.py
 ```
 
-Built with SQL (SQLite), Python, pandas, numpy, matplotlib, HTML, CSS and JavaScript.
+Built with SQL (SQLite, CTEs and window functions), Python, pandas, numpy, matplotlib, HTML, CSS and JavaScript.
