@@ -646,7 +646,7 @@ def main():
         f"{t['reg_periodo']}): num dia em que o dólar subiu 1% contra o real, o euro subiu em "
         f"média {t['reg_inclinacao']}%. A correlação diária no período todo foi "
         f"{t['reg_correlacao']}, então o dólar explica cerca de {t['reg_r2_pct']}% do sobe e "
-        f"desce diário do euro; o resto vem da relação entre euro e dólar lá fora. A chance de "
+        f"desce diário do euro; o restante a regressão não explica. A chance de "
         f"uma relação assim aparecer por acaso é {t['reg_p_valor']} (teste t da inclinação).")
     grafico_pacote(r["03_pacote_viagem"], t)
     grafico_cotacao(diario)

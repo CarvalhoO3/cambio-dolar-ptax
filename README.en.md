@@ -1,40 +1,39 @@
-# Exchange rates and travel costs: the US dollar and the euro since 2012
+# USD 2,000 of travel, paid in Brazilian reais: the dollar and the euro, 2012 to 2026
 
 [Versão em português](README.md)
 
-**Question:** how much did a trip with a fixed price in US dollars or euros cost in Brazilian reais each year, and how much does that cost swing within a single year?
+Within the same year, buying USD 2,000 on the most expensive day cost **BRL 1,854 more** than on the cheapest day, at the 2012 to 2025 median. The rate used is PTAX, the Central Bank of Brazil reference rate.
 
-**Result in 30 seconds**
+| Number | What it measures |
+|---|---|
+| 24.4% | median gap, within a year, between the cheapest and the most expensive dollar (10.8% to 62.9%, the latter in 2015) |
+| BRL 3,910 and BRL 11,171 | the USD 2,000 package at the 2012 and 2025 average rate |
+| 37.2% | how much more the 2025 package cost than the 2012 one after Brazilian inflation (IPCA) |
+| 18.7% and 18.5% | the two largest 30-day rises of the dollar: 2015 and 23/10/2026 to 23/11/2026 |
 
-- Within the same year, USD 2,000 cost **BRL 1,854 more** on the most expensive day than on the cheapest one (median of 2012 to 2025, a 24.4% gap in the rate).
-- At the yearly average rate, the package went from BRL 3,910 in 2012 to BRL 11,171 in 2025; after adjusting for Brazilian inflation (IPCA), it still got 37.2% more expensive.
-- The largest 30-day rise of the dollar was 18.7%, in 2015. The second largest, 18.5%, happened between 23/10/2026 and 23/11/2026.
-
-**[Open the dashboard](https://carvalhoo3.github.io/cambio-dolar-ptax/painel.html)** (in Portuguese)
+The [dashboard](https://carvalhoo3.github.io/cambio-dolar-ptax/painel.html) (in Portuguese) has a travel cost simulator and the daily rate with the largest moves marked.
 
 ![USD 2,000 on the cheapest and the most expensive day of each year](graficos/faixa_no_ano.png)
 
-Analysis of historical data. It is not investment advice nor a suggestion of when to buy currency.
+Historical data; not investment advice nor a suggestion of when to buy currency.
 
-## What else the data shows
+## Before closing a travel budget
 
-- **The euro follows the dollar, but not completely.** A linear regression in Python over 3,516 business days (2012 to 2025) shows that on a day the dollar rose 1% against the real, the euro rose 0.86% on average. The correlation was 0.85, so the dollar explains about 72% of the euro's daily moves.
-- **Volatility peaked in 2020**, with a standard deviation of 1.28 percentage points in the dollar's daily change.
+Leave room in reais, give any converted price a short validity (the dollar has risen 18.7% in 30 days), compare years in today's reais, and add IOF tax and the seller's margin, which put card and cash prices above PTAX.
 
-## Data
+## Where the rates come from
 
-- Central Bank of Brazil: PTAX closing rates (selling rate) for USD and EUR from the [Olinda PTAX API](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/) and monthly IPCA from [SGS series 433](https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json). Daily rates from 02/01/2012 to 07/12/2026.
-- License: Open Data Commons Open Database License (ODbL), as stated on the [exchange rates dataset page](https://dadosabertos.bcb.gov.br/dataset/taxas-de-cambio-todos-os-boletins-diarios) of the Central Bank open data portal.
+Central Bank of Brazil: PTAX closing selling rates for USD and EUR from the [Olinda PTAX API](https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/) and monthly IPCA from [SGS series 433](https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json), 02/01/2012 to 07/12/2026. License: Open Data Commons Open Database License (ODbL), as stated on the [exchange rates dataset page](https://dadosabertos.bcb.gov.br/dataset/taxas-de-cambio-todos-os-boletins-diarios) of the Central Bank open data portal.
 
-## How it was built
+## Three calculations behind the numbers
 
-Python downloads and checks the data, loads it into SQLite and answers each question with commented SQL queries in [`sql/`](sql/), using CTEs and window functions (`LAG`, `ROW_NUMBER`, `SUM OVER`). The same script runs the regression, writes the charts, `resultados/numeros.json` and the interactive dashboard, which includes a travel cost simulator.
+The 30-day moves come from three chained CTEs with `ROW_NUMBER()` in [`sql/04_movimentos_30_dias.sql`](sql/04_movimentos_30_dias.sql); inflation is accumulated with `exp(SUM(ln(1 + ipca)) OVER (ORDER BY mes))`; and a linear regression in numpy over 3,516 business days shows that on a day the dollar rose 1% against the real, the euro rose 0.86% on average (correlation 0.85, so the dollar explains about 72% of the euro's daily moves).
 
-## How to run
+## Commands
 
 ```
 python -m pip install pandas matplotlib requests
 python -I analise.py
 ```
 
-Tools: SQL (SQLite), Python, pandas, numpy, matplotlib, HTML, CSS and JavaScript.
+Built with SQL (SQLite), Python, pandas, numpy, matplotlib, HTML, CSS and JavaScript.
