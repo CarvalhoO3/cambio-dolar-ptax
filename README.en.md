@@ -2,9 +2,9 @@
 
 [Versão em português](README.md)
 
-If you lock in a USD 2,000 cost today and pay it on some day within the same year, how much room in reais do you need?
+Within a single year, the dollar swung 24.4% between its cheapest and its most expensive day, at the 2012 to 2025 median. For a USD 2,000 cost, in reais of each year, that swing had a median of **BRL 1,854**. With only 14 years behind that median, I bootstrapped a 95% interval: BRL 1,102 to BRL 2,173.
 
-At the 2012 to 2025 median, buying USD 2,000 on the most expensive day of a year cost **BRL 1,854 more** than on the cheapest day of that same year. With only 14 years behind that median, I bootstrapped a 95% interval: BRL 1,102 to BRL 2,173. The rate used is PTAX, the Central Bank of Brazil reference rate.
+The measure is the distance between the two extremes and ignores which came first. In 2025 the most expensive day was 02/01/2025 (BRL 6.21, the peak of the whole series), and the dollar never got back there for the rest of the year; the year closed lower. The BRL values also mix years with very different dollar levels, so the percentage is the better way to compare years. The rate used is PTAX, the Central Bank of Brazil reference rate.
 
 | Number | What it measures |
 |---|---|
@@ -27,18 +27,15 @@ Before any calculation the script checks for repeated dates, empty or out-of-ran
 
 ## How the numbers are built
 
-Every number above comes from `resultados/numeros.json`, written by `analise.py` from the SQL files in [`sql/`](sql/).
-
 The 30-day moves use three chained CTEs in [`sql/04_movimentos_30_dias.sql`](sql/04_movimentos_30_dias.sql). Each business day is compared with the last business day at least 30 calendar days earlier, and `ROW_NUMBER() OVER (PARTITION BY ano ...)` keeps only the largest rise and fall of each year, so the same episode does not fill the list on consecutive days. Inflation is accumulated with `exp(SUM(ln(1 + ipca)) OVER (ORDER BY mes))`, since SQLite has no product aggregate; daily changes use `LAG`.
 
-A linear regression in numpy over 3,516 business days shows that on a day the dollar rose 1% against the real, the euro rose 0.86% on average (95% interval 0.84 to 0.88, t-test p below 0.001). The correlation is 0.85, so the dollar accounts for about 72% of the euro's daily moves.
+A linear regression in numpy over 3,516 business days shows that on a day the dollar rose 1% against the real, the euro rose 0.86% on average (95% interval 0.84 to 0.88, t-test p below 0.001). The correlation is 0.85, and the R² of 0.72 means dollar moves line up with about 72% of the variance in daily euro moves. If there were no relationship at all, a slope like this would show up with probability below 0.001.
 
 ## Limits
 
 - PTAX is the interbank reference. Card and cash prices add IOF tax and the seller's margin.
 - The bootstrap treats each year as one observation, so with 14 years the interval is wide.
 - The regression interval assumes independent days. Exchange rates have calm and turbulent stretches, so the true interval is probably a bit wider.
-- Correlation describes how the two currencies moved together against the real; it does not say why.
 
 ## Choices I made
 

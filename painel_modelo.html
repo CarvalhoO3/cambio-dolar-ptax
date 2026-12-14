@@ -252,8 +252,6 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .recomendacoes li { counter-increment: rec; display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.25rem 0.75rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
 .recomendacoes li:last-child { border-bottom: 1px solid var(--linha); }
 .recomendacoes li::before { content: counter(rec); font-weight: 750; font-size: 1.25rem; line-height: 1.3; color: var(--cobalto); }
-.recomendacoes b { display: block; }
-.recomendacoes span { color: var(--grafite); font-size: var(--pequeno); }
 
 /* Como foi feito */
 .feito { display: grid; margin: 0; }
@@ -309,7 +307,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
   <section class="topo" aria-labelledby="titulo">
     <p class="sobrelinha">Cotação PTAX de venda, dólar e euro · $periodo</p>
     <h1 id="titulo">Uma viagem paga em dólar, convertida em reais em cada ano e dentro do ano</h1>
-    <p class="lide">Na mediana dos anos de $anos_completos, comprar US$$ 2.000 no dia mais caro do ano custou <span class="grifo">$diferenca_no_ano_mediana a mais</span> do que no dia mais barato do mesmo ano. Com só $n_anos_completos anos, o intervalo de 95% dessa mediana vai de $diferenca_no_ano_ic_inf a $diferenca_no_ano_ic_sup.</p>
+    <p class="lide">Dentro de um mesmo ano, US$$ 2.000 oscilaram <span class="grifo">$diferenca_no_ano_mediana</span> em reais da época entre o dia mais barato e o mais caro, na mediana de $anos_completos. A conta não olha qual dos dois dias veio primeiro. Com só $n_anos_completos anos, o intervalo de 95% dessa mediana vai de $diferenca_no_ano_ic_inf a $diferenca_no_ano_ic_sup.</p>
     <p class="aviso">Análise de dados históricos, não é recomendação de investimento nem de quando comprar moeda.</p>
 
     <div class="regua-bloco" role="group" aria-labelledby="regua-titulo">
@@ -324,7 +322,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
         <div><span>dia mais barato</span><b>$regua_barato</b></div>
         <div><span>dia mais caro</span><b>$regua_caro</b></div>
       </div>
-      <p class="regua-nota">Em $regua_ano, a distância foi de <strong>$regua_diferenca</strong> ($regua_amplitude% na cotação). Na mediana dos $n_anos_completos anos completos ficou em <strong>$diferenca_no_ano_mediana</strong>, e o maior salto foi em $diferenca_no_ano_max_ano: <strong>$diferenca_no_ano_max</strong>.</p>
+      <p class="regua-nota">Em $regua_ano, a distância foi de <strong>$regua_diferenca</strong> ($regua_amplitude% na cotação). Na mediana dos $n_anos_completos anos completos ficou em <strong>$diferenca_no_ano_mediana</strong>, e a maior foi em $diferenca_no_ano_max_ano: <strong>$diferenca_no_ano_max</strong>.</p>
     </div>
 
     <ul class="indicadores" aria-label="Indicadores do período">
@@ -475,10 +473,10 @@ details.ver-tabela summary:hover { text-decoration: underline; }
       <p class="apoio">Para quem planeja uma viagem ou paga fornecedor lá fora. Não diz quando comprar moeda: os dados mostram o passado.</p>
     </div>
     <ol class="recomendacoes">
-      <li><div><b>Deixar folga no orçamento em reais.</b><span>Dentro de um ano, a distância entre o dia mais barato e o mais caro teve mediana de $amplitude_mediana_pct% e chegou a $amplitude_max_pct% em $amplitude_max_ano. Para US$$ 2.000, a mediana foi $diferenca_no_ano_mediana.</span></div></li>
-      <li><div><b>Dar prazo curto a orçamento convertido.</b><span>Em 30 dias o dólar já subiu $alta30_pct%. Quem passa preço em reais de um custo em dólar pode dizer por quanto tempo o valor vale.</span></div></li>
-      <li><div><b>Comparar anos em reais de hoje.</b><span>Na cotação da época o pacote ficou $pacote_vezes vezes mais caro de $pacote_ano_ini a $pacote_ano_fim; descontado o IPCA, a alta foi de $pacote_real_alta_pct%.</span></div></li>
-      <li><div><b>Somar IOF e a margem de quem vende.</b><span>A PTAX é a cotação de referência do Banco Central. No cartão e no balcão o valor pago fica acima dela.</span></div></li>
+      <li><div>Dentro de um ano, a cotação oscilou $amplitude_mediana_pct% entre o dia mais barato e o mais caro, na mediana, e $amplitude_max_pct% em $amplitude_max_ano. Num custo de US$$ 2.000, a mediana dessa oscilação em reais da época foi $diferenca_no_ano_mediana.</div></li>
+      <li><div>Em 30 dias o dólar já subiu $alta30_pct%, então quem passa preço em reais de um custo em dólar pode dizer por quanto tempo o valor vale.</div></li>
+      <li><div>Para comparar anos, vale descontar o IPCA: na cotação da época o pacote ficou $pacote_vezes vezes mais caro de $pacote_ano_ini a $pacote_ano_fim, e em reais de hoje a alta foi de $pacote_real_alta_pct%.</div></li>
+      <li><div>No cartão e no balcão entram o IOF e a margem de quem vende, e o valor pago fica acima da PTAX, a cotação de referência do Banco Central.</div></li>
     </ol>
   </section>
 
@@ -486,7 +484,6 @@ details.ver-tabela summary:hover { text-decoration: underline; }
     <div class="secao-cabeca">
       <span class="num">Método</span>
       <h2 id="s6">Como foi feito</h2>
-      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL que o analise.py roda num banco SQLite.</p>
     </div>
     <div>
       <dl class="feito">
@@ -494,7 +491,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
         <div><dt>Licença</dt><dd>Open Database License (ODbL), conforme as páginas dos conjuntos no <a href="https://dadosabertos.bcb.gov.br/dataset/taxas-de-cambio-todos-os-boletins-diarios">Portal de Dados Abertos do BC</a>.</dd></div>
         <div><dt>Período</dt><dd>$periodo, $dias_uteis_usd dias úteis por moeda. Comparações entre anos usam os $n_anos_completos anos completos ($anos_completos); 2026 aparece como ano em andamento. O dólar da Olinda foi conferido com a série 1 do SGS em $conferencia_sgs1_ano: $conferencia_sgs1_encontrados de $conferencia_sgs1_dias dias iguais.</dd></div>
         <div><dt>Contas</dt><dd>Pacote do ano = média das cotações diárias vezes o valor. Sem a inflação = média de cada mês corrigida pelo IPCA acumulado até $real_ultimo_mes (índice com SUM em janela no SQL). Variação diária com LAG; maiores movimentos de 30 dias com ROW_NUMBER por ano. Intervalo de 95% da mediana por bootstrap dos $n_anos_completos anos completos ($bootstrap_sorteios sorteios); o da inclinação vem do erro padrão da regressão.</dd></div>
-        <div><dt>Cuidados</dt><dd>A PTAX não inclui IOF nem a margem de banco ou casa de câmbio. Ninguém compra na média do ano, por isso aparecem o dia mais barato e o mais caro. A correlação mostra que as moedas andaram juntas e não diz por quê. São dados históricos e não servem como recomendação de investimento nem de quando comprar moeda.</dd></div>
+        <div><dt>Limites da PTAX</dt><dd>A PTAX não inclui IOF nem a margem de banco ou casa de câmbio. Ninguém compra na média do ano, por isso aparecem o dia mais barato e o mais caro. São dados históricos e não servem como recomendação de investimento nem de quando comprar moeda.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/cambio-dolar-ptax">Ver o código no GitHub</a>

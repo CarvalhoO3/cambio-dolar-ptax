@@ -2,9 +2,9 @@
 
 [English version](README.en.md)
 
-Quem fecha hoje um custo de US$ 2.000 para pagar em algum dia do mesmo ano precisa de quanta folga em reais?
+Dentro de um mesmo ano, a cotação do dólar oscilou 24,4% entre o dia mais barato e o mais caro, na mediana de 2012 a 2025. Num custo de US$ 2.000, em reais da época, essa oscilação teve mediana de **R$ 1.854**. Como são só 14 anos, calculei o intervalo de 95% dessa mediana por bootstrap: de R$ 1.102 a R$ 2.173. A conta usa a PTAX, a cotação de referência do Banco Central.
 
-Dentro do mesmo ano, comprar US$ 2.000 no dia mais caro custou **R$ 1.854 a mais** do que no dia mais barato, na mediana de 2012 a 2025. Como são só 14 anos, calculei o intervalo de 95% dessa mediana por bootstrap: de R$ 1.102 a R$ 2.173. A conta usa a PTAX, a cotação de referência do Banco Central.
+A medida é a distância entre os dois extremos e não olha qual veio primeiro. Em 2025, o dia mais caro foi 02/01/2025 (R$ 6,21, a máxima da série inteira), e o dólar não voltou a esse valor no resto do ano; o ano fechou em queda. Os valores em reais também juntam anos com dólar em patamares bem diferentes, por isso o percentual compara melhor um ano com outro.
 
 | Número | O que mede |
 |---|---|
@@ -21,7 +21,7 @@ São dados históricos; não servem para dizer quando comprar moeda e não são 
 
 ## Antes de fechar o orçamento de uma viagem
 
-Para quem monta o orçamento de uma viagem com meses de antecedência ou paga fornecedor no exterior, os números pedem quatro cuidados. Deixar folga em reais: dentro de um ano a distância entre o dia mais barato e o mais caro teve mediana de 24,4%, o que deu R$ 1.854 no pacote de US$ 2.000, e chegou a R$ 3.832 em 2020. Dar prazo curto a qualquer preço convertido, porque em 30 dias o dólar já subiu 18,7%; agência de turismo ou empresa que passa um valor em reais de um custo em dólar pode dizer até quando ele vale. Comparar anos em reais de hoje: na cotação da época o pacote ficou 2,9 vezes mais caro de 2012 a 2025, e descontado o IPCA a alta foi de 37,2%. E somar o IOF e a margem de quem vende, que deixam o valor pago no cartão ou no balcão acima da PTAX.
+Para quem monta o orçamento de uma viagem com meses de antecedência ou paga fornecedor no exterior, os números sugerem quatro pontos. O câmbio oscila bastante dentro do ano: a distância entre o dia mais barato e o mais caro teve mediana de 24,4% e chegou a 62,9% em 2015. Em reais da época, no pacote de US$ 2.000, a mediana dessa distância foi R$ 1.854, e o maior valor, R$ 3.832, veio em 2020. Dar prazo curto a qualquer preço convertido, porque em 30 dias o dólar já subiu 18,7%; agência de turismo ou empresa que passa um valor em reais de um custo em dólar pode dizer até quando ele vale. Comparar anos em reais de hoje: na cotação da época o pacote ficou 2,9 vezes mais caro de 2012 a 2025, e descontado o IPCA a alta foi de 37,2%. E somar o IOF e a margem de quem vende, que deixam o valor pago no cartão ou no balcão acima da PTAX.
 
 ## De onde vêm as cotações
 
@@ -82,7 +82,7 @@ FROM cotacoes;
 
 ### O euro segue o dólar?
 
-Uma regressão linear em numpy da variação diária do euro sobre a do dólar, nos 3.516 dias úteis de 2012 a 2025: num dia em que o dólar subiu 1% contra o real, o euro subiu em média 0,86%. A correlação foi 0,85, então o dólar explica cerca de 72% do sobe e desce diário do euro (R²); o restante a regressão não explica. O teste t da inclinação dá chance menor que 0,001 de uma relação assim aparecer por acaso, e o intervalo de 95% da inclinação vai de 0,84 a 0,88. Para quem paga em euro, a folga calculada no dólar é ponto de partida, sem cobrir tudo. Na média de cada ano, o euro custou de 5,4% (2022) a 32,9% (2013) a mais que o dólar, e o pacote de € 2.000 foi de R$ 5.021 em 2012 para R$ 12.619 em 2025.
+Uma regressão linear em numpy da variação diária do euro sobre a do dólar, nos 3.516 dias úteis de 2012 a 2025: num dia em que o dólar subiu 1% contra o real, o euro subiu em média 0,86%. A correlação foi 0,85, e o R² de 72% indica que a variação do dólar acompanha cerca de 72% da variação diária do euro; o restante a regressão não explica. Se não houvesse relação nenhuma, uma inclinação assim apareceria com chance menor que 0,001 (teste t da inclinação), e o intervalo de 95% da inclinação vai de 0,84 a 0,88. Para quem paga em euro, a oscilação medida no dólar serve de referência, sem cobrir tudo. Na média de cada ano, o euro custou de 5,4% (2022) a 32,9% (2013) a mais que o dólar, e o pacote de € 2.000 foi de R$ 5.021 em 2012 para R$ 12.619 em 2025.
 
 ![Quanto custou um pacote de US$ 2.000, ano a ano](graficos/pacote_viagem.png)
 
@@ -93,7 +93,6 @@ Uma regressão linear em numpy da variação diária do euro sobre a do dólar, 
 - Na correção pela inflação, a média de cada mês é multiplicada pelo IPCA acumulado até out/2026, e o valor anual é a média desses meses. Em 2026 entram só os 10 meses com IPCA.
 - Na variação em 30 dias, cada dia útil é comparado com o último dia útil até 30 dias corridos antes.
 - A volatilidade é o desvio padrão amostral da variação diária. Em 2012 o primeiro dia não tem variação, e o ano não tem variação anual, porque a base começa nele.
-- A correlação descreve como as moedas andaram juntas contra o real; ela não diz por quê.
 - O intervalo da mediana trata cada ano como uma observação: com 14 anos ele fica largo. O intervalo da inclinação supõe dias independentes; como o câmbio tem semanas calmas e semanas agitadas em sequência, o intervalo verdadeiro deve ser um pouco mais largo que o calculado.
 
 ## Escolhas que fiz

@@ -363,9 +363,10 @@ def calcular_numeros(r):
         f"corrigida ({t['real_media']}).",
         f"Dentro de um mesmo ano, a diferença entre o dia mais barato e o mais caro do dólar teve "
         f"mediana de {t['amplitude_mediana_pct']}% (de {t['amplitude_min_pct']}% a "
-        f"{t['amplitude_max_pct']}%, este em {t['amplitude_max_ano']}). Para US$ {br(PACOTE, 0)}, "
-        f"isso foi uma diferença mediana de {t['diferenca_no_ano_mediana']} no mesmo ano, chegando a "
-        f"{t['diferenca_no_ano_max']} em {t['diferenca_no_ano_max_ano']}.",
+        f"{t['amplitude_max_pct']}%, este em {t['amplitude_max_ano']}). Em reais da época, num pacote "
+        f"de US$ {br(PACOTE, 0)}, essa distância teve mediana de {t['diferenca_no_ano_mediana']} e "
+        f"chegou a {t['diferenca_no_ano_max']} em {t['diferenca_no_ano_max_ano']}. A conta mede a "
+        f"oscilação dentro do ano e não olha qual dos dois dias veio primeiro.",
         f"Em 30 dias, a maior alta foi de {t['alta30_pct']}% ({t['alta30_de']} a {t['alta30_ate']}, de "
         f"{t['alta30_cot_de']} para {t['alta30_cot_ate']}): {t['alta30_reais']} a mais no pacote de "
         f"US$ {br(PACOTE, 0)}. A segunda maior é recente: {t['alta30_2_pct']}% de {t['alta30_2_de']} a "
@@ -505,8 +506,8 @@ def imagem_linkedin(pacote, t):
     fig.text(0.07, 0.935, f"CÂMBIO · BANCO CENTRAL (PTAX) · {t['anos_completos'].upper()}",
              fontsize=11, color=GRAFITE, fontweight="bold")
     fig.text(0.07, 0.80, t["diferenca_no_ano_mediana"], fontsize=66, fontweight="bold", color=TEXTO)
-    fig.text(0.07, 0.725, "a mais por US$ 2.000 no dia mais caro do ano,\n"
-             "contra o dia mais barato do mesmo ano (mediana)",
+    fig.text(0.07, 0.725, "de oscilação dentro do ano em US$ 2.000,\n"
+             "do dia mais barato ao mais caro (mediana)",
              fontsize=15, color=TEXTO, linespacing=1.35)
     ax = fig.add_axes([0.11, 0.19, 0.83, 0.46], facecolor=PAPEL)
     anos = pacote["ano"].astype(int).tolist()
@@ -515,7 +516,7 @@ def imagem_linkedin(pacote, t):
     ax.vlines(x, pacote["usd2000_dia_mais_barato"], pacote["usd2000_dia_mais_caro"], colors=cores, linewidth=11)
     ax.scatter(x, pacote["usd2000_media"], s=55, color=MARCA_TEXTO, edgecolor=TEXTO, linewidth=1.2, zorder=3)
     for i, (a, b) in enumerate(zip(pacote["usd2000_dia_mais_barato"], pacote["usd2000_dia_mais_caro"])):
-        ax.text(i, b + 250, f"+{br((b - a) / 1000, 1)}", ha="center", fontsize=9, fontweight="bold", color=TEXTO)
+        ax.text(i, b + 250, br((b - a) / 1000, 1), ha="center", fontsize=9, fontweight="bold", color=TEXTO)
     ax.set_xticks(x)
     ax.set_xticklabels([f"{str(a)[2:]}*" if p else str(a)[2:] for a, p in zip(anos, pacote["parcial"])], fontsize=10.5)
     ax.set_ylim(0, pacote["usd2000_dia_mais_caro"].max() * 1.12)
@@ -591,7 +592,7 @@ def estatistica_euro_dolar(diario, t):
     """Regressão linear da variação diária do euro sobre a do dólar (anos completos).
 
     Responde: num dia em que o dólar sobe 1%, quanto o euro costuma subir? E quanto do
-    movimento diário do euro o dólar explica (R²)? O teste t usa a aproximação normal,
+    da variação diária do euro acompanha a do dólar (R²)? O teste t usa a aproximação normal,
     que vale bem com milhares de dias.
     """
     import math
@@ -648,7 +649,8 @@ def destaques(t):
     """Os 3 números do cartão do portfólio, com texto curto que se entende sozinho."""
     return [
         {"numero": t["diferenca_no_ano_mediana"],
-         "texto": f"a mais por US$ 2.000 no dia mais caro do ano (mediana, {t['anos_completos']})"},
+         "texto": f"de oscilação dentro do ano em US$ 2.000, do dia mais barato ao mais caro "
+                  f"(mediana em reais da época, {t['anos_completos']})"},
         {"numero": f"{t['pacote_real_alta_pct']}%",
          "texto": f"de alta do pacote de US$ 2.000 de {t['pacote_ano_ini']} a {t['pacote_ano_fim']}, já sem a inflação"},
         {"numero": f"{t['alta30_pct']}%",
@@ -670,10 +672,10 @@ def main():
         f"Estatística (regressão linear em Python, {t['reg_dias']} dias úteis de "
         f"{t['reg_periodo']}): num dia em que o dólar subiu 1% contra o real, o euro subiu em "
         f"média {t['reg_inclinacao']}%. A correlação diária no período todo foi "
-        f"{t['reg_correlacao']}, então o dólar explica cerca de {t['reg_r2_pct']}% do sobe e "
-        f"desce diário do euro; o restante a regressão não explica. A chance de "
-        f"uma relação assim aparecer por acaso é {t['reg_p_valor']} (teste t da inclinação), "
-        f"e o intervalo de 95% da inclinação vai de {t['reg_ic_inf']} a {t['reg_ic_sup']}.")
+        f"{t['reg_correlacao']}, e o R² de {t['reg_r2_pct']}% indica que a variação do dólar "
+        f"acompanha cerca de {t['reg_r2_pct']}% da variação diária do euro; o restante a regressão "
+        f"não explica. Se não houvesse relação nenhuma, uma inclinação assim apareceria com chance "
+        f"{t['reg_p_valor']} (teste t da inclinação), e o intervalo de 95% da inclinação vai de {t['reg_ic_inf']} a {t['reg_ic_sup']}.")
     conclusoes.append(
         f"Intervalo da diferença no ano: com {t['bootstrap_sorteios']} sorteios dos "
         f"{t['n_anos_completos']} anos completos (bootstrap), o intervalo de 95% da mediana de "
